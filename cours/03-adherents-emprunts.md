@@ -67,20 +67,26 @@ Code d'exemple (architecture cible, à construire en séance) :
 
 ```js
 // POST /emprunts — créer un emprunt
+// Exemple : emprunts-service appelle les autres services en HTTP, il ne lit jamais leurs données.
 router.post('/', async (req, res) => {
+  // On récupère les deux id envoyés par le client dans le JSON.
   const { adherentId, livreId } = req.body;
 
-  // 1. Vérifier que l'adhérent existe (appel HTTP vers adhérents-service)
+  // 1. Vérifier que l'adhérent existe (appel HTTP vers adhérents-service, port 4003).
+  // await : on attend la réponse avant de continuer.
   const reponseAdherent = await fetch(`http://localhost:4003/adherents/${adherentId}`);
+  // reponse.ok est faux quand le service répond 404 : l'adhérent n'existe pas.
   if (!reponseAdherent.ok) {
+    // 400 (Bad Request) : la demande du client est impossible.
     return res.status(400).json({ erreur: 'Adhérent introuvable' });
   }
 
-  // 2. Vérifier que le livre existe et est disponible (appel HTTP vers livres-service)
+  // 2. Vérifier que le livre existe et est disponible (appel HTTP vers livres-service, port 4000).
   const reponseLivre = await fetch(`http://localhost:4000/livres/${livreId}`);
   if (!reponseLivre.ok) {
     return res.status(400).json({ erreur: 'Livre introuvable' });
   }
+  // .json() : on transforme la réponse HTTP en objet JavaScript.
   const livre = await reponseLivre.json();
   if (!livre.disponible) {
     return res.status(400).json({ erreur: 'Livre indisponible' });
@@ -91,19 +97,25 @@ router.post('/', async (req, res) => {
     id: db.prochainId++,
     adherentId,
     livreId,
+    // toISOString().slice(0, 10) : la date du jour au format "2026-11-14".
     dateEmprunt: new Date().toISOString().slice(0, 10),
     dateRetour: null,
     rendu: false
   };
   db.emprunts.push(nouvelEmprunt);
 
-  // 4. Marquer le livre comme indisponible (appel HTTP vers livres-service)
+  // 4. Marquer le livre comme indisponible (appel HTTP vers livres-service).
+  // PUT : on remplace le livre par la même version, avec disponible = false.
   await fetch(`http://localhost:4000/livres/${livreId}`, {
     method: 'PUT',
+    // Content-Type: application/json : on dit au service distant qu'on envoie du JSON.
+    // Sans ce header, son req.body reste vide.
     headers: { 'Content-Type': 'application/json' },
+    // ...livre : on recopie tous les champs du livre, puis on change disponible.
     body: JSON.stringify({ ...livre, disponible: false })
   });
 
+  // 201 (Created) : l'emprunt vient d'être créé.
   res.status(201).json(nouvelEmprunt);
 });
 ```

@@ -25,14 +25,20 @@ Remplacer les tableaux en mémoire par une vraie base MongoDB. **Une base par se
 Exemple de modèle (architecture cible, à construire quand l'étape arrive) :
 
 ```js
+// Modèle Mongoose : il décrit un livre dans la base MongoDB.
+// Il remplace le tableau en mémoire de data/livres.js.
 const mongoose = require('mongoose');
 
+// Schema : la forme d'un livre. required : le champ est obligatoire.
+// default : la valeur si le client n'en envoie pas.
 const livreSchema = new mongoose.Schema({
   titre: { type: String, required: true },
   auteur: { type: String, required: true },
   disponible: { type: Boolean, default: true }
 });
 
+// model : on crée le modèle 'Livre' à partir du schéma.
+// C'est lui qui lira et écrira dans la collection des livres.
 module.exports = mongoose.model('Livre', livreSchema);
 ```
 
@@ -41,11 +47,15 @@ Et la connexion, dans chaque service :
 ```js
 const mongoose = require('mongoose');
 
+// Fonction de connexion à MongoDB, appelée au démarrage du service.
+// Chaque service se connecte à SA propre base (ici livres_db).
 async function connecterDB() {
+  // await : on attend que la connexion soit établie avant de continuer.
   await mongoose.connect('mongodb://localhost:27017/livres_db');
   console.log('MongoDB connecté : livres_db');
 }
 
+// module.exports : on partage la fonction avec server.js.
 module.exports = connecterDB;
 ```
 

@@ -55,37 +55,49 @@ npm install express jsonwebtoken bcryptjs
 Inscription et connexion :
 
 ```js
+// require : on importe les librairies.
+// jsonwebtoken : pour créer et vérifier les tokens JWT.
+// bcryptjs : pour chiffrer les mots de passe.
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
+// SECRET : la clé qui signe les tokens. À changer en production (étape 7).
 const SECRET = 'change-moi-en-production';
 
 // POST /auth/inscription — créer un compte
 router.post('/inscription', async (req, res) => {
   const { nom, email, motDePasse, role } = req.body;
+  // bcrypt.hash : on chiffre le mot de passe (10 = le niveau de chiffrement).
+  // Le mot de passe en clair n'est jamais stocké.
   const motDePasseChiffre = await bcrypt.hash(motDePasse, 10);
   const compte = {
     id: db.prochainId++,
     nom,
     email,
     motDePasse: motDePasseChiffre,
+    // role || 'adherent' : si aucun rôle n'est envoyé, on donne 'adherent' par défaut.
     role: role || 'adherent'
   };
   db.comptes.push(compte);
+  // 201 (Created). On renvoie le compte SANS le mot de passe, même chiffré.
   res.status(201).json({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role });
 });
 
 // POST /auth/connexion — se connecter, recevoir un token
 router.post('/connexion', async (req, res) => {
   const { email, motDePasse } = req.body;
+  // find : on cherche le compte avec cet email.
   const compte = db.comptes.find(c => c.email === email);
   if (!compte) {
+    // 401 (Unauthorized) : on ne dit pas si c'est l'email ou le mot de passe qui est faux.
     return res.status(401).json({ erreur: 'Email ou mot de passe incorrect' });
   }
+  // bcrypt.compare : on compare le mot de passe envoyé avec le mot de passe chiffré.
   const ok = await bcrypt.compare(motDePasse, compte.motDePasse);
   if (!ok) {
     return res.status(401).json({ erreur: 'Email ou mot de passe incorrect' });
   }
+  // jwt.sign : on crée le token. Il contient l'id et le rôle, et expire après 1 heure.
   const token = jwt.sign(
     { id: compte.id, role: compte.role },
     SECRET,
@@ -98,14 +110,21 @@ router.post('/connexion', async (req, res) => {
 Middleware de protection, à mettre devant les routes protégées :
 
 ```js
+// Middleware : une fonction qui s'exécute avant la route.
+// next() veut dire : « c'est bon, passe à la suite (la route) ».
+
 // Vérifie le token. 401 si absent ou invalide.
 function verifierToken(req, res, next) {
+  // Le token arrive dans le header Authorization : "Bearer <token>".
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
     return res.status(401).json({ erreur: 'Token manquant' });
   }
+  // split(' ')[1] : on enlève le mot "Bearer ", on garde le token.
   const token = header.split(' ')[1];
   try {
+    // jwt.verify : on vérifie la signature du token avec le SECRET.
+    // Si elle est bonne, on range l'utilisateur dans req.utilisateur.
     req.utilisateur = jwt.verify(token, SECRET);
     next();
   } catch (err) {
@@ -114,16 +133,20 @@ function verifierToken(req, res, next) {
 }
 
 // Vérifie le rôle. 403 si le rôle ne suffit pas.
+// ...rolesAutorises : la liste des rôles acceptés, par exemple ('admin', 'bibliothecaire').
 function verifierRole(...rolesAutorises) {
   return (req, res, next) => {
+    // includes : le rôle de l'utilisateur est-il dans la liste autorisée ?
     if (!rolesAutorises.includes(req.utilisateur.role)) {
+      // 403 (Forbidden) : on sait qui tu es, mais tu n'as pas le droit.
       return res.status(403).json({ erreur: 'Accès interdit' });
     }
     next();
   };
 }
 
-// Exemple : seuls l'admin et le bibliothécaire ajoutent des livres
+// Exemple : seuls l'admin et le bibliothécaire ajoutent des livres.
+// Les middlewares s'exécutent dans l'ordre, avant la route.
 router.post('/livres', verifierToken, verifierRole('admin', 'bibliothecaire'), (req, res) => {
   // ...
 });

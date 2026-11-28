@@ -1,5 +1,10 @@
-// Données en mémoire : elles repartent à zéro à chaque redémarrage.
-// La base MongoDB viendra après le découpage.
+// data/livres.js — les données du service, en mémoire.
+// Pas de base de données pour l'instant : les livres sont dans un tableau.
+// Ils repartent à zéro à chaque redémarrage du serveur.
+// La base MongoDB viendra après le découpage (étape 6).
+
+// db : un seul objet qui contient tout.
+// livres : le tableau des livres. prochainId : le prochain id à donner.
 const db = {
   livres: [
     { id: 1, titre: 'Le Petit Prince', auteur: 'Antoine de Saint-Exupéry', disponible: true },
@@ -9,4 +14,6 @@ const db = {
   prochainId: 4
 };
 
+// module.exports : on partage cet objet avec les autres fichiers.
+// routes/livres.js le récupère avec require('../data/livres').
 module.exports = db;

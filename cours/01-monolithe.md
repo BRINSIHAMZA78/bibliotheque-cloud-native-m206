@@ -46,21 +46,33 @@ bibliotheque-api/
 `server.js` :
 
 ```js
+// server.js — point d'entrée de l'API livres (monolithe).
+// Il crée le serveur Express, branche les routes des livres,
+// et démarre l'écoute sur le port 3000.
+
+// require : on importe la librairie Express, installée avec npm.
 const express = require('express');
+// app : notre application Express (le serveur).
 const app = express();
+// PORT : le port d'écoute du serveur.
 const PORT = 3000;
 
-// Pour lire le JSON envoyé en POST / PUT (sans cette ligne, req.body est vide)
+// express.json() lit le JSON envoyé par le client (POST / PUT).
+// Sans cette ligne, req.body reste vide.
 app.use(express.json());
 
+// On importe les routes des livres, définies dans routes/livres.js.
 const livresRoutes = require('./routes/livres');
+// Toutes les routes du fichier sont montées sous /livres.
+// Exemple : la route '/' du fichier devient '/livres'.
 app.use('/livres', livresRoutes);
 
-// Route de test : prouve que le serveur répond
+// Route de test : prouve que le serveur répond.
 app.get('/', (req, res) => {
   res.send('API OK');
 });
 
+// On démarre le serveur : il écoute les appels sur le port 3000.
 app.listen(PORT, () => {
   console.log(`Serveur démarré : http://localhost:${PORT}`);
 });
@@ -69,8 +81,13 @@ app.listen(PORT, () => {
 `data/livres.js` :
 
 ```js
-// Données en mémoire : elles repartent à zéro à chaque redémarrage.
-// La base MongoDB viendra après le découpage.
+// data/livres.js — les données de l'API, en mémoire.
+// Pas de base de données pour l'instant : les livres sont dans un tableau.
+// Ils repartent à zéro à chaque redémarrage du serveur.
+// La base MongoDB viendra après le découpage (étape 6).
+
+// db : un seul objet qui contient tout.
+// livres : le tableau des livres. prochainId : le prochain id à donner.
 const db = {
   livres: [
     { id: 1, titre: 'Le Petit Prince', auteur: 'Antoine de Saint-Exupéry', disponible: true },
@@ -80,43 +97,64 @@ const db = {
   prochainId: 4
 };
 
+// module.exports : on partage cet objet avec les autres fichiers.
+// routes/livres.js le récupère avec require('../data/livres').
 module.exports = db;
 ```
 
 `routes/livres.js` :
 
 ```js
+// routes/livres.js — les 5 routes de l'API livres.
+// Chaque route = une méthode HTTP + une URL + une action.
+
+// require : on importe Express.
 const express = require('express');
+// Router : un mini-serveur qui regroupe les routes des livres.
+// server.js le monte sous /livres.
 const router = express.Router();
+// On importe les données partagées (le tableau des livres).
 const db = require('../data/livres');
 
-// GET /livres — lister tous les livres
+// GET /livres — lister tous les livres.
+// 200 (OK) : la réponse contient le tableau complet, en JSON.
 router.get('/', (req, res) => {
   res.json(db.livres);
 });
 
-// GET /livres/:id — afficher un livre
+// GET /livres/:id — afficher un seul livre.
+// :id est un paramètre de l'URL : /livres/2 donne id = "2".
+// req.params.id : la valeur dans l'URL. req.body : les données envoyées par le client (ici, il n'y en a pas).
 router.get('/:id', (req, res) => {
+  // parseInt : l'id dans l'URL est une chaîne ("2"), on le transforme en nombre (2).
+  // find : cherche le premier livre dont l'id correspond. Il renvoie undefined si aucun livre ne correspond.
   const livre = db.livres.find(l => l.id === parseInt(req.params.id));
+  // Si le livre n'existe pas : 404 (Not Found), avec un message d'erreur en JSON.
   if (!livre) {
     return res.status(404).json({ erreur: 'Livre introuvable' });
   }
   res.json(livre);
 });
 
-// POST /livres — ajouter un livre
+// POST /livres — ajouter un livre.
+// Les données du nouveau livre arrivent dans req.body (le JSON envoyé par le client).
 router.post('/', (req, res) => {
+  // prochainId++ : on donne l'id libre, puis on l'augmente de 1 pour le prochain livre.
+  // Un livre créé est disponible par défaut.
   const nouveauLivre = {
     id: db.prochainId++,
     titre: req.body.titre,
     auteur: req.body.auteur,
     disponible: true
   };
+  // push : on ajoute le nouveau livre à la fin du tableau.
   db.livres.push(nouveauLivre);
+  // 201 (Created) : la ressource vient d'être créée. On renvoie le livre créé.
   res.status(201).json(nouveauLivre);
 });
 
-// PUT /livres/:id — remplacer un livre
+// PUT /livres/:id — remplacer un livre.
+// On écrase les champs avec les nouvelles valeurs reçues dans req.body.
 router.put('/:id', (req, res) => {
   const livre = db.livres.find(l => l.id === parseInt(req.params.id));
   if (!livre) {
@@ -125,19 +163,24 @@ router.put('/:id', (req, res) => {
   livre.titre = req.body.titre;
   livre.auteur = req.body.auteur;
   livre.disponible = req.body.disponible;
+  // 200 (OK) : on renvoie le livre modifié.
   res.json(livre);
 });
 
-// DELETE /livres/:id — supprimer un livre
+// DELETE /livres/:id — supprimer un livre.
 router.delete('/:id', (req, res) => {
+  // findIndex : comme find, mais il renvoie la position du livre dans le tableau (-1 si absent).
   const index = db.livres.findIndex(l => l.id === parseInt(req.params.id));
   if (index === -1) {
     return res.status(404).json({ erreur: 'Livre introuvable' });
   }
+  // splice : on retire 1 élément du tableau, à la position trouvée.
   db.livres.splice(index, 1);
+  // 204 (No Content) : supprimé, rien à renvoyer. On envoie une réponse vide.
   res.status(204).send();
 });
 
+// module.exports : on partage le router avec server.js.
 module.exports = router;
 ```
 

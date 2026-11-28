@@ -56,18 +56,23 @@ emprunts-service (4001)  ── POST /paiements ──>  paiement-service (4004)
 Code d'exemple (architecture cible, à construire en séance) :
 
 ```js
-// Dans emprunts-service, au retour d'un livre en retard
+// Dans emprunts-service, au retour d'un livre en retard.
+// C'est emprunts-service qui décide qu'il y a une amende, paiement-service l'enregistre.
 const joursDeRetard = 5; // calculé à partir des dates
 const montant = joursDeRetard * 5; // 5 MAD par jour de retard (exemple)
 
+// On crée le paiement par un appel HTTP vers paiement-service (port 4004).
 await fetch('http://localhost:4004/paiements', {
   method: 'POST',
+  // Content-Type: application/json : on envoie du JSON, sinon req.body reste vide côté paiement-service.
   headers: { 'Content-Type': 'application/json' },
+  // JSON.stringify : on transforme l'objet JavaScript en texte JSON.
   body: JSON.stringify({
     adherentId: emprunt.adherentId,
     empruntId: emprunt.id,
     motif: 'amende',
     montant,
+    // Le paiement commence toujours en "en_attente", jamais directement "paye".
     statut: 'en_attente'
   })
 });

@@ -37,13 +37,19 @@ Exemple : `GET http://localhost:3000/livres` → la gateway appelle `GET http://
 Une gateway simple, sans librairie supplémentaire (avec `fetch`, intégré à Node.js 22+) :
 
 ```js
+// Gateway — point d'entrée unique de l'application (port 3000).
+// Elle route chaque appel vers le bon service, puis renvoie la réponse au client.
+// Elle ne fait pas de métier : elle ne décide rien, elle fait suivre.
+
 const express = require('express');
 const app = express();
 const PORT = 3000;
 
+// express.json() : pour lire le JSON envoyé par le client, avant de le faire suivre.
 app.use(express.json());
 
-// Table de routage : chemin -> adresse du service
+// Table de routage : chemin -> adresse du service.
+// Pour ajouter un service, on ajoute une ligne ici.
 const routes = {
   '/livres': 'http://localhost:4000',
   '/emprunts': 'http://localhost:4001',
@@ -52,16 +58,22 @@ const routes = {
   '/paiements': 'http://localhost:4004'
 };
 
-// Pour chaque chemin, on fait suivre l'appel au bon service
+// Pour chaque chemin, on fait suivre l'appel au bon service.
+// Object.entries : on parcourt la table, une ligne à la fois.
 for (const [chemin, adresse] of Object.entries(routes)) {
   app.use(chemin, async (req, res) => {
+    // req.originalUrl : l'URL complète demandée par le client (par exemple /livres/2).
     const url = adresse + req.originalUrl;
     const reponse = await fetch(url, {
+      // On garde la même méthode que le client (GET, POST, PUT, DELETE).
       method: req.method,
       headers: { 'Content-Type': 'application/json' },
+      // GET et DELETE n'ont pas de corps à envoyer : body reste undefined.
+      // Pour POST et PUT, on fait suivre le JSON reçu.
       body: ['GET', 'DELETE'].includes(req.method) ? undefined : JSON.stringify(req.body)
     });
     const donnees = await reponse.json();
+    // On renvoie au client le même code de statut que le service.
     res.status(reponse.status).json(donnees);
   });
 }
