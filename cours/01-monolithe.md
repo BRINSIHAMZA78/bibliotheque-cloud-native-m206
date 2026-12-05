@@ -57,7 +57,7 @@ Dans le code, on passe du texte JSON à l'objet JavaScript avec `JSON.parse(...)
 | PATCH | Modifier un seul champ | `PATCH /livres/2` avec `{ "disponible": false }` | Oui, le champ à changer |
 | DELETE | Supprimer | `DELETE /livres/2` | Non |
 
-PUT remplace **tout** l'objet : si tu n'envoies que le titre, `auteur` et `disponible` deviennent vides. PATCH ne change **qu'un champ**. Dans notre projet, on utilise PUT (comme dans l'exercice du Cours 2, où « modifier » = PUT). Les services internes (emprunts-service) utilisent PUT pour changer `disponible`.
+PUT remplace **tout** l'objet : si tu n'envoies que le titre, `auteur` et `disponible` deviennent vides. PATCH ne change **qu'un champ**. Dans notre projet, on utilise PUT (comme dans l'exercice du Cours 2, où « modifier » = PUT). Les services internes (emprunts-service) utilisent PUT pour changer `disponible`. Depuis le 05/12, PATCH est aussi implémenté en vrai dans livres-service : `PATCH /livres/2` avec `{ "disponible": false }` ne touche qu'à ce champ.
 
 ### Les codes de statut
 

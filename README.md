@@ -114,6 +114,7 @@ Pour tester, le client ne connaît que la gateway : `curl http://localhost:3000/
 bibliotheque-cloud-native-m206/
 ├── README.md                    ← ce fichier
 ├── guide-presentation.md        ← plan de présentation du projet (12/12)
+├── .gitignore                   ← node_modules/ n'est pas versionné
 ├── cours/
 │   ├── 00-introduction.md       ← le cloud native, l'API REST (Cours 2)
 │   ├── 01-monolithe.md          ← étape 0 : monolithe + Express en détail
@@ -127,16 +128,68 @@ bibliotheque-cloud-native-m206/
 │   └── 09-docker-cloud.md       ← étape 8 : Docker et cloud (à venir)
 └── code/
     ├── monolithe/               ← étape 0, port 3000
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── livres.js
+    │   └── routes/
+    │       └── livres.js
     ├── livres-service/          ← étape 1, port 4000
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── livres.js
+    │   └── routes/
+    │       └── livres.js
     ├── emprunts-service/        ← étape 2, port 4001
-    ├── auth-service/            ← étape 3, port 4002
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── emprunts.js
+    │   └── routes/
+    │       └── emprunts.js
     ├── adherents-service/       ← étape 2, port 4003
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── adherents.js
+    │   └── routes/
+    │       └── adherents.js
+    ├── auth-service/            ← étape 3, port 4002
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── comptes.js
+    │   └── routes/
+    │       └── auth.js
     ├── paiement-service/        ← étape 4, port 4004
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── paiement.js
+    │   └── routes/
+    │       └── paiement.js
     ├── notification-service/    ← étape 5, port 4005
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── data/
+    │   │   └── rappels.js
+    │   └── routes/
+    │       └── notifications.js
     └── gateway/                 ← étape 6, port 3000
+        ├── server.js
+        ├── package.json
+        └── package-lock.json
 ```
 
-Chaque service a la même structure : `server.js` (point d'entrée), `data/` (données en mémoire), `routes/` (les routes), `package.json` (avec `npm start`).
+Chaque service a la même structure : `server.js` (point d'entrée), `data/` (données en mémoire), `routes/` (les routes), `package.json` (avec `npm start`), `package-lock.json`. Le dossier `node_modules/` est installé dans chaque service, mais il n'est pas dans le dépôt (voir `.gitignore`).
 
 ## Règles d'or
 

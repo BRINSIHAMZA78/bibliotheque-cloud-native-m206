@@ -1,4 +1,4 @@
-// routes/livres.js — les 5 routes de l'API livres.
+// routes/livres.js — les 6 routes de l'API livres.
 // Chaque route = une méthode HTTP + une URL + une action.
 
 // require : on importe Express.
@@ -71,6 +71,28 @@ router.put('/:id', (req, res) => {
   livre.titre = req.body.titre;
   livre.auteur = req.body.auteur;
   livre.disponible = req.body.disponible;
+  // 200 (OK) : on renvoie le livre modifié.
+  res.json(livre);
+});
+
+// PATCH /livres/:id — modifier un livre en partie.
+// Contrairement à PUT qui remplace tout l'objet, PATCH ne change que les champs envoyés.
+// Exemple : PATCH /livres/2 avec { "disponible": true } ne touche ni au titre ni à l'auteur.
+// On ne met à jour un champ que s'il est présent dans req.body (!== undefined).
+router.patch('/:id', (req, res) => {
+  const livre = db.livres.find(l => l.id === parseInt(req.params.id));
+  if (!livre) {
+    return res.status(404).json({ erreur: 'Livre introuvable' });
+  }
+  if (req.body.titre !== undefined) {
+    livre.titre = req.body.titre;
+  }
+  if (req.body.auteur !== undefined) {
+    livre.auteur = req.body.auteur;
+  }
+  if (req.body.disponible !== undefined) {
+    livre.disponible = req.body.disponible;
+  }
   // 200 (OK) : on renvoie le livre modifié.
   res.json(livre);
 });
