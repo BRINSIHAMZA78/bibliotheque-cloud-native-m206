@@ -198,10 +198,13 @@ router.get('/:id', (req, res) => {
 
 // req.query : le filtre est après le "?" dans l'URL.
 router.get('/', (req, res) => {
-  let resultat = db.livres;
-  if (req.query.disponible !== undefined) {
-    resultat = resultat.filter(l => l.disponible === (req.query.disponible === 'true'));
-  }
+  const resultat = db.livres.filter((l) => {
+    // ?disponible=true : on ne garde que les livres disponibles.
+    if (req.query.disponible !== undefined) {
+      if (l.disponible !== (req.query.disponible === 'true')) return false;
+    }
+    return true;
+  });
   res.json(resultat);
 });
 
@@ -462,17 +465,22 @@ const db = require('../data/livres');
 router.get('/', (req, res) => {
   // req.query : les paramètres après le "?" dans l'URL (?disponible=true).
   // Ils arrivent toujours en chaînes de caractères ("true", pas true).
-  let resultat = db.livres;
-  if (req.query.disponible !== undefined) {
-    const voulu = req.query.disponible === 'true';
-    resultat = resultat.filter(l => l.disponible === voulu);
-  }
-  if (req.query.auteur !== undefined) {
+  const resultat = db.livres.filter((l) => {
+    // ?disponible=true : on ne garde que les livres disponibles.
+    // ?disponible=false : on ne garde que les livres empruntés.
+    if (req.query.disponible !== undefined) {
+      const voulu = req.query.disponible === 'true';
+      if (l.disponible !== voulu) return false;
+    }
+    // ?auteur=Camus : on ne garde que les livres de Camus.
     // toLowerCase() : on compare sans tenir compte des majuscules/minuscules.
     // includes : le nom de l'auteur contient-il le texte cherché ?
-    const cherche = req.query.auteur.toLowerCase();
-    resultat = resultat.filter(l => l.auteur.toLowerCase().includes(cherche));
-  }
+    if (req.query.auteur !== undefined) {
+      const cherche = req.query.auteur.toLowerCase();
+      if (!l.auteur.toLowerCase().includes(cherche)) return false;
+    }
+    return true;
+  });
   res.json(resultat);
 });
 

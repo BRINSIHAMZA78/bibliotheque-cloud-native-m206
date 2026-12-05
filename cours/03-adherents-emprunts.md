@@ -358,10 +358,13 @@ function aujourdhui() {
 // 200 (OK) : la réponse contient le tableau complet, en JSON.
 router.get('/', (req, res) => {
   // req.query : les paramètres après le "?" dans l'URL (?abonnement=annuel).
-  let resultat = db.adherents;
-  if (req.query.abonnement !== undefined) {
-    resultat = resultat.filter(a => a.abonnement === req.query.abonnement);
-  }
+  const resultat = db.adherents.filter((a) => {
+    // ?abonnement=annuel : on ne garde que les abonnements annuels.
+    if (req.query.abonnement !== undefined) {
+      if (a.abonnement !== req.query.abonnement) return false;
+    }
+    return true;
+  });
   res.json(resultat);
 });
 

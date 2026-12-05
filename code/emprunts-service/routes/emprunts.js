@@ -33,11 +33,14 @@ function dans14Jours() {
 router.get('/', (req, res) => {
   // req.query : les paramètres après le "?" dans l'URL (?rendu=false).
   // Ils arrivent toujours en chaînes de caractères ("false", pas false).
-  let resultat = db.emprunts;
-  if (req.query.rendu !== undefined) {
-    const voulu = req.query.rendu === 'true';
-    resultat = resultat.filter(e => e.rendu === voulu);
-  }
+  const resultat = db.emprunts.filter((e) => {
+    // ?rendu=false : on ne garde que les emprunts en cours (pas encore rendus).
+    if (req.query.rendu !== undefined) {
+      const voulu = req.query.rendu === 'true';
+      if (e.rendu !== voulu) return false;
+    }
+    return true;
+  });
   res.json(resultat);
 });
 
