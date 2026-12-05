@@ -85,6 +85,7 @@ Une application de gestion de bibliothèque :
 | 6 | Gateway | [cours/07-gateway.md](cours/07-gateway.md) | Fait, testé |
 | 7 | MongoDB, une base par service | [cours/08-mongodb.md](cours/08-mongodb.md) | À venir |
 | 8 | Docker et cloud | [cours/09-docker-cloud.md](cours/09-docker-cloud.md) | À venir |
+| Annexe | JWT de A à Z : histoire, entreprises, anatomie du token | [cours/10-jwt-de-a-a-z.md](cours/10-jwt-de-a-a-z.md) | Fait |
 
 ## Comment lancer chaque service
 
@@ -127,7 +128,8 @@ bibliotheque-cloud-native-m206/
 │   ├── 06-notifications.md      ← étape 5 : rappels de retour
 │   ├── 07-gateway.md            ← étape 6 : gateway
 │   ├── 08-mongodb.md            ← étape 7 : MongoDB (à venir)
-│   └── 09-docker-cloud.md       ← étape 8 : Docker et cloud (à venir)
+│   ├── 09-docker-cloud.md       ← étape 8 : Docker et cloud (à venir)
+│   └── 10-jwt-de-a-a-z.md        ← annexe : JWT de A à Z (histoire, entreprises, token)
 └── code/
     ├── monolithe/               ← étape 0, port 3000
     │   ├── server.js
@@ -203,7 +205,7 @@ Chaque service a la même structure : `server.js` (point d'entrée), `data/` (do
 
 ## Comment utiliser le cours
 
-1. Lire les fichiers du dossier [`cours/`](cours/) dans l'ordre, de `00` à `09`.
+1. Lire les fichiers du dossier [`cours/`](cours/) dans l'ordre, de `00` à `10` (la fiche `10` est une annexe sur JWT).
 2. Chaque fichier contient : objectif, ce qu'on construit, commandes, code, vérification (curl), erreurs fréquentes, « à retenir ».
 3. Le code de chaque étape est dans le dossier [`code/`](code/), un dossier par service, avec `node_modules` déjà installé.
 4. Pour démarrer un service : `cd` dans son dossier, puis `node server.js` (ou `npm start`).
