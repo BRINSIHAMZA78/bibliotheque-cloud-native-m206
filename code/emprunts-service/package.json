@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"Emprunts-service, microservice autonome port 4001 — Cours M206, étape 2","main":"server.js","name":"emprunts-service","scripts":{"start":"node server.js"},"version":"1.0.0"}

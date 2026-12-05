@@ -10,9 +10,24 @@ const router = express.Router();
 const db = require('../data/livres');
 
 // GET /livres — lister tous les livres.
-// 200 (OK) : la réponse contient le tableau complet, en JSON.
+// On peut filtrer avec req.query : /livres?disponible=true ne montre que les livres disponibles,
+// /livres?auteur=Camus ne montre que les livres de Camus.
+// 200 (OK) : la réponse contient le tableau, en JSON.
 router.get('/', (req, res) => {
-  res.json(db.livres);
+  // req.query : les paramètres après le "?" dans l'URL (?disponible=true).
+  // Ils arrivent toujours en chaînes de caractères ("true", pas true).
+  let resultat = db.livres;
+  if (req.query.disponible !== undefined) {
+    const voulu = req.query.disponible === 'true';
+    resultat = resultat.filter(l => l.disponible === voulu);
+  }
+  if (req.query.auteur !== undefined) {
+    // toLowerCase() : on compare sans tenir compte des majuscules/minuscules.
+    // includes : le nom de l'auteur contient-il le texte cherché ?
+    const cherche = req.query.auteur.toLowerCase();
+    resultat = resultat.filter(l => l.auteur.toLowerCase().includes(cherche));
+  }
+  res.json(resultat);
 });
 
 // GET /livres/:id — afficher un seul livre.

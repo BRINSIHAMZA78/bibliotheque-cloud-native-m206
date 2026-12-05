@@ -1,28 +1,39 @@
 # Étape 4 : paiement
 
-> Statut : **architecture cible.** Le plan et le code d'exemple sont définis, l'étape n'est pas encore construite ni testée en séance.
+> Statut : **fait, testé.** Le service des amendes et des paiements, construit et vérifié avec curl.
 
 ## Objectif
 
-Créer **paiement-service (port 4004)** : gérer les amendes de retard et les abonnements de la bibliothèque.
+Créer **paiement-service (port 4004)** : calculer les amendes de retard et enregistrer les paiements de la bibliothèque.
 
 ## Ce qu'on construit
 
 ### paiement-service (port 4004)
 
-Ses données : les paiements. Chaque paiement est lié à un adhérent, et parfois à un emprunt (pour une amende).
+Ses données : les amendes et les paiements. Chaque amende est liée à un emprunt, chaque paiement est lié à une amende.
+
+Une amende :
+
+```json
+{
+  "id": 1,
+  "empruntId": 1,
+  "adherentId": 1,
+  "joursRetard": 7,
+  "montant": 35,
+  "payee": false,
+  "dateCreation": "2026-12-05"
+}
+```
 
 Un paiement :
 
 ```json
 {
   "id": 1,
-  "adherentId": 1,
-  "empruntId": 3,
-  "motif": "amende",
-  "montant": 25,
-  "statut": "en_attente",
-  "dateCreation": "2026-11-14"
+  "amendeId": 1,
+  "montant": 35,
+  "datePaiement": "2026-12-05"
 }
 ```
 
@@ -30,70 +41,272 @@ Ses routes :
 
 | Méthode | URL | Action |
 | --- | --- | --- |
-| GET | `/paiements` | Lister tous les paiements |
-| GET | `/paiements/:id` | Afficher un paiement |
-| GET | `/paiements/adherent/:adherentId` | Lister les paiements d'un adhérent |
-| POST | `/paiements` | Créer un paiement |
-| PUT | `/paiements/:id` | Marquer un paiement comme payé |
+| GET | `/paiement/amendes` | Lister toutes les amendes |
+| GET | `/paiement/amendes/:id` | Afficher une amende |
+| POST | `/paiement/amendes` | Calculer et créer l'amende d'un emprunt |
+| GET | `/paiement/paiements` | Lister tous les paiements |
+| GET | `/paiement/paiements/:id` | Afficher un paiement |
+| POST | `/paiement/paiements` | Payer une amende |
 
-### Les deux motifs
+### Le calcul de l'amende : 5 MAD par jour de retard
 
-| Motif | Quand | Exemple |
-| --- | --- | --- |
-| `amende` | Un livre est rendu en retard | 5 MAD par jour de retard (exemple) |
-| `abonnement` | Un adhérent paie son abonnement | Mensuel ou annuel |
+La règle est simple : **5 dirhams (MAD) par jour de retard, après la date limite de retour**.
 
-Pour un abonnement, le paiement contient aussi un champ `type` (`mensuel` ou `annuel`) et une `dateFin`.
-
-## Qui appelle paiement ?
-
-C'est **emprunts-service** qui déclenche la création d'une amende : quand un livre est rendu en retard, il appelle paiement-service en HTTP (POST `/paiements`) avec le montant calculé.
-
-```text
-emprunts-service (4001)  ── POST /paiements ──>  paiement-service (4004)
+```
+montant = jours de retard × 5 MAD
 ```
 
-Code d'exemple (architecture cible, à construire en séance) :
+Exemples :
+
+| Situation | Jours de retard | Montant |
+| --- | --- | --- |
+| Rendu à temps (ou en avance) | 0 | 0 MAD |
+| 3 jours de retard | 3 | 15 MAD |
+| 7 jours de retard | 7 | 35 MAD |
+
+Comment on compte les jours :
+
+- Si le livre **n'est pas rendu** : on compare **aujourd'hui** avec la date limite (`dateRetour`).
+- Si le livre **est rendu** : on compare la **vraie date de retour** (`dateRetourEffectif`) avec la date limite.
+- Si le livre est rendu en avance, le nombre de jours est négatif — on le ramène à 0 avec `Math.max(0, ...)`.
+
+C'est **paiement-service** qui calcule l'amende : il récupère l'emprunt par un appel HTTP vers emprunts-service (port 4001), puis il calcule. Emprunts-service ne connaît pas les amendes, paiement-service ne connaît pas les livres : chacun sa responsabilité.
+
+```text
+paiement-service (4004) ── GET /emprunts/:id ──> emprunts-service (4001)
+```
+
+## Commandes
+
+À faire chez soi, avec connexion (pas d'internet en salle) :
+
+```bash
+mkdir paiement-service
+cd paiement-service
+npm init -y
+npm install express
+```
+
+## Code
+
+Structure du projet :
+
+```text
+paiement-service/
+├── data/
+│   └── paiement.js      ← les données (tableaux des amendes et des paiements, en mémoire)
+├── routes/
+│   └── paiement.js      ← les routes des amendes et des paiements
+├── package.json
+└── server.js            ← point d'entrée, port 4004
+```
+
+`server.js` : même structure que les autres services, avec `PORT = 4004` et le montage sous `/paiement`. Le code complet est dans le dossier [`code/paiement-service/`](../code/paiement-service/).
+
+`data/paiement.js` :
 
 ```js
-// Dans emprunts-service, au retour d'un livre en retard.
-// C'est emprunts-service qui décide qu'il y a une amende, paiement-service l'enregistre.
-const joursDeRetard = 5; // calculé à partir des dates
-const montant = joursDeRetard * 5; // 5 MAD par jour de retard (exemple)
+// data/paiement.js — les données du service, en mémoire.
+// Pas de base de données pour l'instant : les amendes et les paiements sont dans des tableaux.
+// Ils repartent à zéro à chaque redémarrage du serveur.
+// La base MongoDB viendra après le découpage (étape 7).
 
-// On crée le paiement par un appel HTTP vers paiement-service (port 4004).
-await fetch('http://localhost:4004/paiements', {
-  method: 'POST',
-  // Content-Type: application/json : on envoie du JSON, sinon req.body reste vide côté paiement-service.
-  headers: { 'Content-Type': 'application/json' },
-  // JSON.stringify : on transforme l'objet JavaScript en texte JSON.
-  body: JSON.stringify({
-    adherentId: emprunt.adherentId,
-    empruntId: emprunt.id,
-    motif: 'amende',
-    montant,
-    // Le paiement commence toujours en "en_attente", jamais directement "paye".
-    statut: 'en_attente'
-  })
+// Une amende :
+// - empruntId : l'emprunt concerné (l'emprunt est dans emprunts-service, on ne garde que son id).
+// - adherentId : l'adhérent qui doit payer.
+// - joursRetard : le nombre de jours de retard.
+// - montant : l'amende en dirhams (MAD) : 5 MAD par jour de retard.
+// - payee : false tant que l'amende n'est pas payée.
+// - dateCreation : la date de création de l'amende.
+
+// Un paiement :
+// - amendeId : l'amende payée.
+// - montant : le montant payé, en dirhams (MAD).
+// - datePaiement : la date du paiement.
+
+// db : un seul objet qui contient tout.
+const db = {
+  amendes: [],
+  paiements: [],
+  prochainAmendeId: 1,
+  prochainPaiementId: 1
+};
+
+// module.exports : on partage cet objet avec les autres fichiers.
+// routes/paiement.js le récupère avec require('../data/paiement').
+module.exports = db;
+```
+
+`routes/paiement.js` — la route POST /amendes, le cœur de l'étape :
+
+```js
+// POST /paiement/amendes — calculer et créer l'amende d'un emprunt.
+// Le client envoie { empruntId }.
+// async : la route attend la réponse d'emprunts-service (await + fetch).
+router.post('/amendes', async (req, res) => {
+  try {
+    const { empruntId } = req.body;
+
+    // 1. Récupérer l'emprunt (appel HTTP vers emprunts-service, port 4001).
+    const reponse = await fetch(`${EMPRUNTS_URL}/emprunts/${empruntId}`);
+    // reponse.ok est faux quand le service répond 404 : l'emprunt n'existe pas.
+    if (!reponse.ok) {
+      return res.status(404).json({ erreur: 'Emprunt introuvable' });
+    }
+    // .json() : on transforme la réponse HTTP en objet JavaScript.
+    const emprunt = await reponse.json();
+
+    // 2. Refuser de créer deux fois une amende pour le même emprunt.
+    const dejaCreee = db.amendes.find(a => a.empruntId === emprunt.id && !a.payee);
+    if (dejaCreee) {
+      return res.status(400).json({ erreur: 'Amende déjà créée pour cet emprunt' });
+    }
+
+    // 3. Calculer les jours de retard.
+    // Si le livre est rendu, on compare la vraie date de retour avec la date limite.
+    // Sinon, on compare aujourd'hui avec la date limite.
+    const dateReference = emprunt.rendu ? emprunt.dateRetourEffectif : aujourdhui();
+    // Math.max(0, ...) : si le livre n'est pas en retard, le nombre de jours est 0, jamais négatif.
+    const joursRetard = Math.max(0, joursEntre(emprunt.dateRetour, dateReference));
+    // Le montant : 5 MAD par jour de retard.
+    const montant = joursRetard * TARIF_PAR_JOUR;
+
+    // 4. Créer l'amende.
+    const nouvelleAmende = {
+      id: db.prochainAmendeId++,
+      empruntId: emprunt.id,
+      adherentId: emprunt.adherentId,
+      joursRetard,
+      montant,
+      payee: false,
+      dateCreation: aujourdhui()
+    };
+    db.amendes.push(nouvelleAmende);
+
+    // 201 (Created) : l'amende vient d'être créée. On la renvoie.
+    res.status(201).json(nouvelleAmende);
+  } catch (err) {
+    // fetch a échoué : emprunts-service ne répond pas (arrêté, mauvais port).
+    // 503 (Service Unavailable) : le problème vient d'un autre service, pas de la requête.
+    console.error(err.message);
+    res.status(503).json({ erreur: 'Service indisponible' });
+  }
 });
 ```
 
-## Vérification (à faire en séance)
+Et la fonction qui compte les jours (en haut du fichier) :
 
-1. Créer un paiement (POST `/paiements` sur 4004) : `201`.
-2. Lister les paiements d'un adhérent (GET `/paiements/adherent/1`).
-3. Marquer un paiement comme payé (PUT `/paiements/1` avec `{ "statut": "paye" }`).
-4. Rendre un livre en retard via emprunts-service : une amende doit apparaître dans paiement-service.
-5. Créer un paiement avec un montant négatif ou sans `adherentId` : refusé avec `400`.
+```js
+// Fonction utilitaire : le nombre de jours entre deux dates "2026-11-28" et "2026-12-05".
+// On compare les dates à minuit (setHours(0, 0, 0, 0)) pour compter des jours entiers.
+function joursEntre(dateDebut, dateFin) {
+  const debut = new Date(dateDebut);
+  debut.setHours(0, 0, 0, 0);
+  const fin = new Date(dateFin);
+  fin.setHours(0, 0, 0, 0);
+  // Math.round : on arrondit, pour éviter les erreurs de calcul sur les heures.
+  return Math.round((fin - debut) / (24 * 60 * 60 * 1000));
+}
+```
+
+Et la route POST /paiements :
+
+```js
+// POST /paiement/paiements — payer une amende.
+// Le client envoie { amendeId } et, s'il veut, { montant } (par défaut, le montant de l'amende).
+router.post('/paiements', (req, res) => {
+  const { amendeId, montant } = req.body;
+  // find : on cherche l'amende à payer.
+  const amende = db.amendes.find(a => a.id === parseInt(amendeId));
+  if (!amende) {
+    return res.status(404).json({ erreur: 'Amende introuvable' });
+  }
+  // Une amende déjà payée ne peut pas être payée deux fois.
+  if (amende.payee) {
+    return res.status(400).json({ erreur: 'Amende déjà payée' });
+  }
+  // On crée le paiement. montant || amende.montant : si aucun montant n'est envoyé, on paie l'amende entière.
+  const nouveauPaiement = {
+    id: db.prochainPaiementId++,
+    amendeId: amende.id,
+    montant: montant || amende.montant,
+    datePaiement: aujourdhui()
+  };
+  db.paiements.push(nouveauPaiement);
+  // On marque l'amende comme payée.
+  amende.payee = true;
+  // 201 (Created) : le paiement vient d'être créé. On le renvoie.
+  res.status(201).json(nouveauPaiement);
+});
+```
+
+## Comment lancer
+
+Un terminal par service. Emprunts-service doit tourner, car paiement-service l'appelle :
+
+```bash
+cd emprunts-service && node server.js     # port 4001
+cd paiement-service && node server.js     # port 4004
+```
+
+(Les livres et les adhérents doivent aussi tourner si on veut créer de nouveaux emprunts, mais pas pour calculer une amende sur un emprunt qui existe déjà.)
+
+## Vérification
+
+L'emprunt 1 des données de départ est en retard : date limite 2026-11-28, non rendu. Le 05/12/2026, ça fait 7 jours de retard, donc 35 MAD.
+
+```bash
+# Amendes
+curl http://localhost:4004/paiement/amendes
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"empruntId":1}' \
+  http://localhost:4004/paiement/amendes
+curl http://localhost:4004/paiement/amendes/1
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"empruntId":1}' \
+  http://localhost:4004/paiement/amendes
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"empruntId":999}' \
+  http://localhost:4004/paiement/amendes
+```
+
+Attendu :
+
+1. `GET /paiement/amendes` renvoie `[]` au début.
+2. `POST /paiement/amendes` renvoie `201` avec `{"id":1,"empruntId":1,"joursRetard":7,"montant":35,"payee":false,...}` (le nombre de jours dépend de la date du test : 5 MAD par jour).
+3. Le deuxième `POST` pour le même emprunt renvoie `400 {"erreur":"Amende déjà créée pour cet emprunt"}`.
+4. `POST` pour l'emprunt 999 renvoie `404 {"erreur":"Emprunt introuvable"}`.
+
+```bash
+# Paiements
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"amendeId":1}' \
+  http://localhost:4004/paiement/paiements
+curl http://localhost:4004/paiement/paiements
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"amendeId":1}' \
+  http://localhost:4004/paiement/paiements
+curl http://localhost:4004/paiement/amendes/1
+```
+
+Attendu :
+
+1. `POST /paiement/paiements` renvoie `201` avec le paiement (montant 35 MAD par défaut).
+2. `GET /paiement/paiements` montre le paiement.
+3. Le deuxième `POST` pour la même amende renvoie `400 {"erreur":"Amende déjà payée"}`.
+4. `GET /paiement/amendes/1` montre `"payee":true`.
 
 ## Erreurs fréquentes
 
 - Créer l'amende dans emprunts-service au lieu de paiement-service : chaque service garde sa responsabilité.
-- Oublier de vérifier que l'adhérent existe avant de créer le paiement (appel HTTP vers adhérents-service).
-- Laisser une amende sans `statut` : un paiement est toujours `en_attente` ou `paye`, jamais entre les deux.
+- Comparer les dates avec l'heure : sans `setHours(0, 0, 0, 0)`, le nombre de jours est faux d'un jour (les heures comptent).
+- Oublier `Math.max(0, ...)` : un livre rendu en avance donne des jours négatifs, donc un montant négatif.
+- Oublier de vérifier que l'emprunt existe avant de calculer l'amende (appel HTTP vers emprunts-service).
+- Laisser une amende sans `payee` : une amende est toujours `payee: true` ou `payee: false`, jamais entre les deux.
 
 ## À retenir
 
-- Paiement ne connaît ni les livres ni les emprunts en détail : il reçoit des `id` et un montant.
-- C'est emprunts-service qui décide qu'il y a une amende, paiement-service qui l'enregistre.
-- Un paiement a toujours un motif (`amende` ou `abonnement`) et un statut (`en_attente` ou `paye`).
+- Paiement ne connaît ni les livres ni les emprunts en détail : il reçoit un `empruntId`, il appelle emprunts-service, il calcule.
+- L'amende, c'est 5 MAD par jour de retard, après la date limite. Rendu à temps = 0 MAD.
+- Une amende impayée ne peut pas être créée deux fois, une amende payée ne peut pas être payée deux fois.
+- Un paiement marque l'amende comme payée : les deux tableaux changent ensemble.

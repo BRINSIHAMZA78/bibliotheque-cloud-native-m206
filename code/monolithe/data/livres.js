@@ -1,7 +1,7 @@
 // data/livres.js — les données de l'API, en mémoire.
 // Pas de base de données pour l'instant : les livres sont dans un tableau.
 // Ils repartent à zéro à chaque redémarrage du serveur.
-// La base MongoDB viendra après le découpage (étape 6).
+// La base MongoDB viendra après le découpage (étape 7).
 
 // db : un seul objet qui contient tout.
 // livres : le tableau des livres. prochainId : le prochain id à donner.

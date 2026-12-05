@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"Adhérents-service, microservice autonome port 4003 — Cours M206, étape 2","main":"server.js","name":"adherents-service","scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -25,6 +25,24 @@ app.get('/', (req, res) => {
   res.send('API OK');
 });
 
+// 404 : aucune route n'a répondu (URL inconnue).
+// Ce middleware est placé après toutes les routes : il ne s'exécute que si aucune route n'a correspondu.
+app.use((req, res) => {
+  res.status(404).json({ erreur: 'Route introuvable' });
+});
+
+// Middleware d'erreur : il reçoit les erreurs (4 arguments : err, req, res, next).
+// Il s'exécute quand une route appelle next(err),
+// ou quand express.json() reçoit du JSON invalide (400).
+app.use((err, req, res, next) => {
+  // console.error : on affiche l'erreur dans le terminal, pour déboguer.
+  console.error(err.message);
+  // err.status : le code de l'erreur (400 pour un JSON invalide), sinon 500.
+  const statut = err.status || 500;
+  const message = statut === 400 ? 'JSON invalide' : 'Erreur serveur';
+  res.status(statut).json({ erreur: message });
+});
+
 // On démarre le serveur : il écoute les appels sur le port 4000.
 app.listen(PORT, () => {
   console.log(`Serveur démarré : http://localhost:${PORT}`);

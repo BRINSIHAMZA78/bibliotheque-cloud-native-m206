@@ -1,0 +1,1 @@
+{"dependencies":{"bcryptjs":"^2.4.3","express":"^4.21.2","jsonwebtoken":"^9.0.2"},"description":"Auth-service, microservice autonome port 4002 — Cours M206, étape 3","main":"server.js","name":"auth-service","scripts":{"start":"node server.js"},"version":"1.0.0"}

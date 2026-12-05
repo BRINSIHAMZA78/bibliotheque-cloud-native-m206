@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"Gateway, point d'entrée unique port 3000 — Cours M206, étape 6","main":"server.js","name":"gateway","scripts":{"start":"node server.js"},"version":"1.0.0"}

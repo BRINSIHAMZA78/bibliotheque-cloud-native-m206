@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"Paiement-service, microservice autonome port 4004 — Cours M206, étape 4","main":"server.js","name":"paiement-service","scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"Notification-service, microservice autonome port 4005 — Cours M206, étape 5","main":"server.js","name":"notification-service","scripts":{"start":"node server.js"},"version":"1.0.0"}
