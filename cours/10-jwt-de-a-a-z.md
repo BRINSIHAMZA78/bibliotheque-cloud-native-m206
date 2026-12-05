@@ -27,6 +27,17 @@ Trois idées à retenir :
 
 Dans notre projet : après `POST /auth/connexion`, `auth-service` crée le token avec `jwt.sign`. Le client l'envoie ensuite comme `Authorization: Bearer <token>`. La gateway le fait vérifier par `auth-service` (`GET /auth/verifier`, avec `jwt.verify`) avant de faire suivre l'appel.
 
+### L'image à garder en tête : JWT, c'est un passeport
+
+![Un passeport avec un tampon doré](images/jwt-passeport.webp)
+
+Imagine un passeport :
+
+- **Le passeport, c'est le token.** Il contient tes informations (nom, photo, date de validité) — comme le payload contient ton id, ton email et ton rôle.
+- **Le tampon doré, c'est la signature.** C'est le pays qui l'a mis. Si quelqu'un change une page du passeport, le tampon ne correspond plus — on voit tout de suite que c'est faux. Pareil pour JWT : si on change le contenu, la signature ne correspond plus et le serveur refuse.
+- **La date de validité, c'est `exp`.** Un passeport expiré ne passe plus la frontière. Un token expiré ne passe plus la gateway.
+- **Le contrôleur, c'est le serveur.** Il regarde le passeport, vérifie le tampon et la date — il n'a pas besoin d'appeler ton pays pour savoir qui tu es. C'est pour ça que JWT est « autonome » : tout est dans le token.
+
 ## 2. L'histoire de JWT
 
 | Date | Ce qui se passe |
@@ -48,6 +59,10 @@ Un token JWT, c'est **3 parties collées avec des points** : `partie1.partie2.pa
 
 ![Anatomie d'un token JWT](images/token-jwt.svg)
 
+Un token, c'est comme 3 pièces de puzzle collées : si tu enlèves ou changes une pièce, le tout ne va plus ensemble.
+
+![Les 3 pièces du token : header, payload, signature](images/jwt-trois-pieces.webp)
+
 Voici un **vrai token**, généré avec notre `auth-service` (même secret, même code) le 05/12/2026 à 11:48, valable 1 heure (jusqu'à 12:48) :
 
 ```text
@@ -64,7 +79,7 @@ Découpé en 3 parties :
 
 Le token fait **200 caractères** au total. Chaque partie est en **Base64URL** (une façon d'écrire des données en lettres, chiffres, `-` et `_`, sans caractères interdits dans une URL).
 
-> Ce token est déjà expiré quand tu lis cette fiche (il n'était valable que jusqu'à 12:48 le 05/12/2026). C'est normal — et c'est exactement le but : après la date d'expiration, le serveur refuse le token. La section 9 t'explique comment en générer un frais.
+> Ce token est déjà expiré quand tu lis cette fiche (il n'était valable que jusqu'à 12:48 le 05/12/2026). C'est normal — et c'est exactement le but : après la date d'expiration, le serveur refuse le token. La section 10 t'explique comment en générer un frais.
 
 ## 4. Les détails du token, partie par partie
 
@@ -143,6 +158,10 @@ Pourquoi ça protège :
 
 C'est pour ça que JWT est parfait pour les microservices : chaque service peut vérifier le token tout seul, avec le même secret, sans appeler personne.
 
+![Une enveloppe fermée par un sceau de cire : la signature protège le contenu](images/jwt-enveloppe-sceau.webp)
+
+Comme une enveloppe fermée par un sceau de cire : tout le monde peut voir l'enveloppe, mais si quelqu'un l'ouvre et change la lettre, le sceau est cassé — on le voit tout de suite. La signature, c'est le sceau. Le secret, c'est la clé qui permet de faire le sceau.
+
 ### 4.4. Base64URL : un encodage, pas du chiffrement
 
 Attention, c'est le piège le plus courant :
@@ -214,7 +233,120 @@ C'est pour ça que JWT a gagné avec les microservices et le cloud : beaucoup de
 5. **Toujours envoyer le token en HTTPS.** En HTTP (sans S), n'importe qui sur le réseau peut le voler.
 6. **Ne pas croire que JWT = chiffrement.** JWT signe, il ne chiffre pas (sauf JWE, la version chiffrée, hors de ce cours). Le payload est lisible.
 
-## 9. Vérifier un token soi-même
+## 9. Exemple Express : un mini-serveur JWT, pas à pas
+
+Un seul fichier, 4 routes, et que du code déjà vu dans le cours : `req.body`, `req.headers`, `jwt.sign`, `jwt.verify`. Le fichier complet est dans [`cours/exemples/exemple-jwt-express.js`](exemples/exemple-jwt-express.js) — tu peux le copier tel quel.
+
+### Étape 1 : créer le dossier et installer
+
+```bash
+mkdir exemple-jwt
+cd exemple-jwt
+npm init -y
+npm install express@4.21.2 jsonwebtoken@9.0.2
+```
+
+- `mkdir exemple-jwt` : crée le dossier. `cd exemple-jwt` : on entre dedans.
+- `npm init -y` : crée le `package.json`. `npm install ...` : installe Express et jsonwebtoken (les mêmes versions que le cours).
+
+### Étape 2 : le code
+
+```js
+// Exemple JWT minimal avec Express — un seul fichier.
+const express = require('express');
+const jwt = require('jsonwebtoken');
+
+const app = express();
+app.use(express.json()); // pour lire le JSON envoyé dans le body
+
+// SECRET : la clé qui signe les tokens. Seul le serveur la connaît.
+const SECRET = 'secret-exemple';
+
+// Nos utilisateurs (en mémoire, comme dans le cours).
+const UTILISATEURS = [
+  { id: 1, email: 'admin@bibliotheque.ma', motDePasse: 'admin123', role: 'admin' },
+];
+
+// 1. CONNEXION : on vérifie l'email + le mot de passe, puis on DONNE le token.
+app.post('/connexion', (req, res) => {
+  // req.body : les données envoyées par le client, en JSON.
+  // On lit directement req.body.email et req.body.motDePasse, comme dans le cours.
+  const utilisateur = UTILISATEURS.find(
+    (u) => u.email === req.body.email && u.motDePasse === req.body.motDePasse
+  );
+  if (!utilisateur) {
+    return res.status(401).json({ erreur: 'Email ou mot de passe incorrect' });
+  }
+  // jwt.sign : on crée le token. Il contient id, email, role, et expire dans 1 heure.
+  const token = jwt.sign(
+    { id: utilisateur.id, email: utilisateur.email, role: utilisateur.role },
+    SECRET,
+    { expiresIn: '1h' }
+  );
+  res.json({ token });
+});
+
+// 2. LE GARDIEN (middleware) : il vérifie le token avant de laisser passer.
+// C'est le même code que dans auth-service (routes/auth.js).
+function verifierToken(req, res, next) {
+  const header = req.headers.authorization; // "Bearer <token>"
+  // Pas de header, ou pas le mot "Bearer " devant le token : on refuse.
+  if (!header || !header.startsWith('Bearer ')) {
+    return res.status(401).json({ erreur: 'Pas de token : connecte-toi d’abord' });
+  }
+  // split(' ')[1] : on coupe "Bearer <token>" au niveau de l'espace, on garde le token.
+  const token = header.split(' ')[1];
+  try {
+    // jwt.verify : on vérifie la signature du token avec le SECRET.
+    req.utilisateur = jwt.verify(token, SECRET); // signature OK + pas expiré ?
+    next(); // le token est bon : on laisse passer vers la route
+  } catch (e) {
+    return res.status(401).json({ erreur: 'Token invalide ou expiré' });
+  }
+}
+
+// 3. ROUTE PUBLIQUE : pas besoin de token.
+app.get('/public', (req, res) => {
+  res.json({ message: 'Tout le monde peut voir cette page' });
+});
+
+// 4. ROUTE PROTÉGÉE : le gardien vérifie le token avant.
+app.get('/profil', verifierToken, (req, res) => {
+  res.json({ message: 'Bienvenue ' + req.utilisateur.email });
+});
+
+app.listen(3000, () => {
+  console.log('Exemple JWT : http://localhost:3000');
+});
+```
+
+### Étape 3 : lancer et tester (2e terminal pour les `curl`)
+
+Lance le serveur :
+
+```bash
+node exemple-jwt-express.js
+```
+
+Tu dois voir : `Exemple JWT : http://localhost:3000`
+
+| Test | Commande | Ce que tu dois voir |
+| --- | --- | --- |
+| 1. Page publique | `curl http://localhost:3000/public` | `{"message":"Tout le monde peut voir cette page"}` |
+| 2. Protégée SANS token | `curl http://localhost:3000/profil` | 401 `{"erreur":"Pas de token : connecte-toi d’abord"}` |
+| 3. Mauvais mot de passe | `curl -X POST http://localhost:3000/connexion -H "Content-Type: application/json" -d '{"email":"admin@bibliotheque.ma","motDePasse":"faux"}'` | 401 `{"erreur":"Email ou mot de passe incorrect"}` |
+| 4. Connexion | `curl -X POST http://localhost:3000/connexion -H "Content-Type: application/json" -d '{"email":"admin@bibliotheque.ma","motDePasse":"admin123"}'` | `{"token":"eyJ..."}` — copie le token, il fait 200 caractères |
+| 5. Protégée AVEC le token | `curl http://localhost:3000/profil -H "Authorization: Bearer COLLE-LE-TOKEN-ICI"` | `{"message":"Bienvenue admin@bibliotheque.ma"}` |
+| 6. Token modifié | Même commande qu'au test 5, avec une lettre en plus à la fin du token | 401 `{"erreur":"Token invalide ou expiré"}` |
+
+### Ce qu'il faut retenir de l'exemple
+
+- **`req.body.email`, `req.body.motDePasse`** : on lit directement dans `req.body`, comme dans tout le cours. Pas de déstructuration.
+- **`jwt.sign`** crée le token, **`jwt.verify`** le vérifie.
+- **Le gardien** (`verifierToken`) est le même que dans `auth-service` : il lit le header `Authorization`, coupe `Bearer `, vérifie la signature.
+- **Le test 6 prouve que la signature protège** : changer une seule lettre du token suffit pour qu'il soit refusé.
+
+## 10. Vérifier un token soi-même
 
 ### Sur le site jwt.io
 
@@ -239,7 +371,7 @@ curl http://localhost:4002/auth/verifier -H "Authorization: Bearer <colle ton to
 
 Si le token est bon, tu reçois `{"valide":true,...}`. S'il est expiré ou faux, tu reçois une erreur 401.
 
-## 10. À retenir
+## 11. À retenir
 
 - **JWT = JSON Web Token**, prononcé « jot » : un jeton compact, autonome et signé.
 - **Standardisé en mai 2015 (RFC 7519)** par l'IETF, auteurs : Michael B. Jones (Microsoft), John Bradley (Ping Identity), Nat Sakimura (NRI). Popularisé par Auth0 (jwt.io).
