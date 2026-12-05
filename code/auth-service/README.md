@@ -8,7 +8,7 @@ Construire depuis zéro (dans ce dossier) :
 
 ```bash
 npm init -y
-npm install express jsonwebtoken bcryptjs
+npm install express@4.21.2 jsonwebtoken@9.0.2 bcryptjs@2.4.3
 ```
 
 Si tu as cloné le dépôt fini :

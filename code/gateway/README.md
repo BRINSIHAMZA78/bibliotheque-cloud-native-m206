@@ -8,7 +8,7 @@ Construire depuis zéro (dans ce dossier) :
 
 ```bash
 npm init -y
-npm install express
+npm install express@4.21.2
 ```
 
 Si tu as cloné le dépôt fini :

@@ -4,6 +4,79 @@
 
 Comprendre ce qu'est une application cloud native, la différence entre un monolithe et des microservices, et pourquoi on construit l'application bibliothèque de cette façon.
 
+## Avant de commencer : le terminal, pas à pas
+
+Tout le cours se fait dans le **terminal** (la fenêtre noire où on tape des commandes). Si tu n'as jamais utilisé le terminal, cette section est pour toi. Lis-la une fois, puis reviens-y quand tu en as besoin.
+
+### Ouvrir le terminal
+
+Dans VS Code : menu **Terminal > Nouveau terminal**. Une fenêtre s'ouvre en bas de VS Code, avec une ligne qui attend tes commandes. Cette ligne s'appelle **l'invite** : c'est là que tu tapes.
+
+### Vérifier que Node.js est installé
+
+**Étape 1 — Vérifie Node.js :**
+
+```bash
+node -v
+```
+
+- Ce que fait la commande : elle affiche la version de Node.js installée.
+- Ce que tu dois voir : `v22.x.x` ou plus (par exemple `v22.14.0`). Le numéro exact n'a pas d'importance, tant qu'il commence par `v22` (ou plus).
+
+**Étape 2 — Vérifie npm :**
+
+```bash
+npm -v
+```
+
+- Ce que fait la commande : elle affiche la version de npm, l'outil qui installe les librairies.
+- Ce que tu dois voir : un numéro comme `10.9.4`. Le numéro exact n'a pas d'importance.
+
+Si l'une des deux commandes répond `command not found` (commande introuvable), Node.js n'est pas installé : installe-le chez toi, avec connexion, avant le cours (voir le mode opératoire).
+
+### Les 6 commandes du terminal à connaître
+
+| Commande | Ce qu'elle fait | Exemple |
+| --- | --- | --- |
+| `pwd` | Montre dans quel dossier tu es | `pwd` |
+| `ls` | Liste ce qu'il y a dans le dossier | `ls` |
+| `mkdir nom` | Crée un dossier qui s'appelle `nom` | `mkdir bibliotheque` |
+| `cd nom` | Entre dans le dossier `nom` | `cd bibliotheque` |
+| `cd ..` | Remonte dans le dossier parent | `cd ..` |
+| `Ctrl+C` | Arrête le programme qui tourne | (c'est une touche, pas une commande tapée) |
+
+- `mkdir` veut dire *make directory* (créer un dossier). Après `mkdir`, le terminal n'affiche rien : silence = ça a marché. Vérifie avec `ls`.
+- `cd` veut dire *change directory* (changer de dossier). Après `cd`, le terminal n'affiche rien non plus. Vérifie avec `pwd`.
+- `cd ..` : les deux points veulent dire « le dossier parent ». Si tu es dans `bibliotheque/livres-service`, `cd ..` te ramène dans `bibliotheque`.
+
+### Créer le dossier du projet
+
+**Étape 3 — Crée le dossier qui contiendra tout le projet :**
+
+```bash
+mkdir bibliotheque
+```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `bibliotheque`.
+- Ce que tu dois voir : rien (silence = ça a marché). Vérifie avec `ls` : tu dois voir `bibliotheque` dans la liste.
+
+**Étape 4 — Entre dans ce dossier :**
+
+```bash
+cd bibliotheque
+```
+
+- Ce que fait la commande : elle entre dans le dossier `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin affiché doit se terminer par `bibliotheque`.
+
+C'est dans ce dossier `bibliotheque` que tu créeras un dossier par service, côte à côte : `bibliotheque-api` (le monolithe, étape 0), `livres-service` (étape 1), `emprunts-service` et `adherents-service` (étape 2), `auth-service` (étape 3), `paiement-service` (étape 4), `notification-service` (étape 5), `gateway` (étape 6). Ne crée jamais un service à l'intérieur d'un autre.
+
+### Comment on travaille : un terminal par service
+
+- **Un terminal = un programme qui tourne.** Quand tu lances `node server.js`, le terminal est bloqué : il affiche les messages du serveur et n'accepte plus de commandes. Pour taper d'autres commandes (par exemple `curl` pour tester), ouvre un **deuxième terminal** (Terminal > Nouveau terminal).
+- **Pour arrêter un serveur : `Ctrl+C`** (la touche Ctrl + la touche C en même temps). Le serveur s'arrête, et le terminal accepte de nouveau des commandes.
+- **Pas d'internet en salle.** Tout s'installe chez soi, à l'avance, avec connexion. On apporte en cours le dossier complet du projet **avec `node_modules`**, sur clé USB par exemple. Ne jamais supprimer `node_modules`.
+
 ## Rappel : les 5 piliers du cloud native
 
 Une application cloud native est pensée pour tourner dans le cloud, pas simplement « hébergée » dans le cloud. Elle repose sur 5 piliers :

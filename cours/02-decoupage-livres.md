@@ -14,14 +14,76 @@ C'est le principe du découpage : on copie, on isole, on change le port. Le code
 
 ## Commandes
 
+À faire chez soi, avec connexion (pas d'internet en salle). On découpe le monolithe : on crée un nouveau dossier, on y copie le code qui marche déjà, on change juste le port.
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
 ```bash
-mkdir livres-service
-cd livres-service
-npm init -y
-npm install express
+cd ..
 ```
 
-Puis copier les dossiers `data/` et `routes/` du monolithe dans `livres-service/`, et créer le `server.js` ci-dessous.
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `bibliotheque-api`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque` (et plus par `bibliotheque-api`).
+
+**Étape 2 — Crée le dossier du service :**
+
+```bash
+mkdir livres-service
+```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `livres-service`, à côté de `bibliotheque-api`.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `bibliotheque-api` et `livres-service`.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd livres-service
+```
+
+- Ce que fait la commande : elle entre dans le dossier `livres-service`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `livres-service`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : elle crée `package.json` (la carte d'identité du service).
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que fait la commande : elle télécharge Express (version 4.21.2, celle du cours) et l'installe dans `node_modules/`.
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages` (le nombre exact peut être différent chez toi, c'est normal). Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Copie les dossiers `data/` et `routes/` du monolithe :**
+
+```bash
+cp -r ../bibliotheque-api/data ../bibliotheque-api/routes .
+```
+
+- Ce que fait la commande : `cp` copie des fichiers. L'option `-r` veut dire « copie aussi les dossiers et tout ce qu'ils contiennent ». `../bibliotheque-api/data` veut dire : le dossier `data` qui est dans `bibliotheque-api`, un dossier au-dessus. Le `.` à la fin veut dire : « copie ici, dans le dossier où je suis ».
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`. Vérifie avec `ls data` et `ls routes` : tu dois voir `livres.js` dans chaque dossier.
+
+> Tu peux aussi copier-coller dans VS Code : dans l'explorateur, copie les dossiers `data` et `routes` de `bibliotheque-api`, puis colle-les dans `livres-service`.
+
+**Étape 7 — Crée le fichier `server.js` :**
+
+Dans VS Code, crée un fichier `server.js` dans `livres-service` (ou `touch server.js` dans le terminal), puis copie le code de la section ci-dessous. La seule différence avec le monolithe, c'est le port : `4000` au lieu de `3000`.
+
+**Étape 8 — Lance le service :**
+
+```bash
+node server.js
+```
+
+- Ce que fait la commande : elle lance le service sur le port 4000.
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4000`. Le terminal est bloqué. Pour arrêter : `Ctrl+C`.
 
 ## Code
 
@@ -108,7 +170,7 @@ Puis, dans le navigateur :
 - `http://localhost:4000` affiche « API OK ».
 - `http://localhost:4000/livres` affiche la liste des livres en JSON.
 
-Les 5 routes fonctionnent exactement comme dans le monolithe, sur le port 4000. Le filtre `req.query` aussi :
+Les 5 routes fonctionnent exactement comme dans le monolithe, sur le port 4000. Le filtre `req.query` aussi. Les commandes `curl` se tapent dans un **deuxième terminal** (Terminal > Nouveau terminal), car le terminal du serveur est bloqué :
 
 ```bash
 curl "http://localhost:4000/livres?disponible=true"

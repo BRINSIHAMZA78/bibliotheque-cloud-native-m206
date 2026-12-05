@@ -268,14 +268,87 @@ Un serveur Express, port 3000, avec 5 routes :
 
 ## Commandes
 
-À faire chez soi, avec connexion (pas d'internet en salle) :
+À faire chez soi, avec connexion (pas d'internet en salle). On construit le monolithe pas à pas, une commande à la fois. Chaque commande est expliquée : ce qu'elle fait, et ce que tu dois voir après.
+
+**Étape 1 — Va dans le dossier du projet :**
+
+```bash
+cd bibliotheque
+```
+
+- Ce que fait la commande : elle entre dans le dossier `bibliotheque`, créé dans l'introduction.
+- Ce que tu dois voir : rien (silence = ça a marché). Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier du monolithe :**
 
 ```bash
 mkdir bibliotheque-api
-cd bibliotheque-api
-npm init -y
-npm install express
 ```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `bibliotheque-api`. C'est le dossier du monolithe (étape 0).
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `bibliotheque-api` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd bibliotheque-api
+```
+
+- Ce que fait la commande : elle entre dans le dossier `bibliotheque-api`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque-api`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : `npm init` crée le fichier `package.json`, la carte d'identité du projet (son nom, sa version, ses librairies). L'option `-y` veut dire « oui à toutes les questions » : npm remplit tout seul, sans rien te demander.
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier. Vérifie avec `ls` : `package.json` doit apparaître.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que fait la commande : `npm install` télécharge la librairie Express depuis internet et l'installe dans le dossier `node_modules/`. Elle ajoute aussi Express dans `package.json` (dans `dependencies`). On installe la version `4.21.2`, celle du cours (la version 5 change des choses, on reste sur la 4).
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages` (le nombre exact peut être différent chez toi, c'est normal). Vérifie avec `ls` : tu dois voir `node_modules` et `package-lock.json` en plus de `package.json`.
+
+**Étape 6 — Crée les dossiers `data` et `routes` :**
+
+```bash
+mkdir data routes
+```
+
+- Ce que fait la commande : `mkdir` avec deux noms crée deux dossiers d'un coup : `data` (les données) et `routes` (les routes).
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`.
+
+**Étape 7 — Crée les 3 fichiers :**
+
+Dans VS Code, ouvre le dossier `bibliotheque-api` (Fichier > Ouvrir un dossier), puis crée les fichiers : clic droit dans l'explorateur > Nouveau fichier. Crée `server.js` (à la racine), `data/livres.js` (dans le dossier `data`) et `routes/livres.js` (dans le dossier `routes`).
+
+Ou, dans le terminal (la commande `touch` crée un fichier vide) :
+
+```bash
+touch server.js data/livres.js routes/livres.js
+```
+
+- Ce que fait la commande : elle crée les 3 fichiers, vides pour l'instant.
+- Ce que tu dois voir : rien. Vérifie avec `ls data` et `ls routes` : tu dois voir `livres.js` dans chaque dossier.
+
+Ensuite, copie le code de la section ci-dessous dans chaque fichier : le code de `server.js` dans `server.js`, celui de `data/livres.js` dans `data/livres.js`, celui de `routes/livres.js` dans `routes/livres.js`.
+
+**Étape 8 — Lance le serveur :**
+
+```bash
+node server.js
+```
+
+- Ce que fait la commande : `node` lance le programme `server.js`. Le serveur démarre et écoute les appels sur le port 3000.
+- Ce que tu dois voir : `Serveur démarré : http://localhost:3000`. Le terminal est maintenant bloqué : il affiche les messages du serveur. C'est normal. Pour arrêter le serveur : `Ctrl+C`.
+
+> Astuce : `npm start` fait la même chose que `node server.js` (le script `start` est défini dans `package.json`).
 
 ## Code
 
@@ -482,7 +555,7 @@ Puis, dans le navigateur :
 - `http://localhost:3000` affiche « API OK ».
 - `http://localhost:3000/livres` affiche la liste des livres en JSON.
 
-Et avec curl :
+Et avec curl — dans un **deuxième terminal** (Terminal > Nouveau terminal), car le terminal du serveur est bloqué :
 
 ```bash
 curl http://localhost:3000/livres
@@ -507,9 +580,11 @@ curl -X POST -H "Content-Type: application/json" -d '{titre:' http://localhost:3
 
 Attendu : `400` avec `{"erreur":"JSON invalide"}`.
 
+Pour arrêter le serveur : retourne dans le terminal du serveur et tape `Ctrl+C`.
+
 ## Erreurs fréquentes
 
-- `Cannot find module 'express'` : `npm install express` n'a pas été fait, ou pas dans le bon dossier.
+- `Cannot find module 'express'` : `npm install express@4.21.2` n'a pas été fait, ou pas dans le bon dossier.
 - `EADDRINUSE :::3000` : le port est déjà pris. Fermer l'ancien terminal, ou changer `PORT`.
 - `req.body` vide : la ligne `app.use(express.json())` a été oubliée.
 - Données perdues après redémarrage : normal, elles sont en mémoire. La persistance MongoDB arrive à l'étape 7.

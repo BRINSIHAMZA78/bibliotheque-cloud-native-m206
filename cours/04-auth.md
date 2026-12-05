@@ -120,7 +120,7 @@ Les 5 étapes du flux :
 Commande (à faire chez soi, avec connexion) :
 
 ```bash
-npm install express jsonwebtoken bcryptjs
+npm install express@4.21.2 jsonwebtoken@9.0.2 bcryptjs@2.4.3
 ```
 
 La ligne `require` exacte, dans `routes/auth.js` :
@@ -188,7 +188,7 @@ flowchart TD
 La commande est la même que pour jsonwebtoken (les deux librairies s'installent ensemble) :
 
 ```bash
-npm install express jsonwebtoken bcryptjs
+npm install express@4.21.2 jsonwebtoken@9.0.2 bcryptjs@2.4.3
 ```
 
 La ligne `require` exacte, dans `routes/auth.js` :
@@ -254,14 +254,79 @@ Et la signature JWT ? C'est un **HMAC** (un hachage avec clé), pas du chiffreme
 
 ## Commandes
 
-À faire chez soi, avec connexion (pas d'internet en salle) :
+À faire chez soi, avec connexion (pas d'internet en salle).
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
+```bash
+cd ..
+```
+
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `emprunts-service`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier du service :**
 
 ```bash
 mkdir auth-service
-cd auth-service
-npm init -y
-npm install express jsonwebtoken bcryptjs
 ```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `auth-service`, à côté des autres.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `auth-service` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd auth-service
+```
+
+- Ce que fait la commande : elle entre dans le dossier `auth-service`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `auth-service`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : elle crée `package.json` (la carte d'identité du service).
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe les 3 librairies :**
+
+```bash
+npm install express@4.21.2 jsonwebtoken@9.0.2 bcryptjs@2.4.3
+```
+
+- Ce que fait la commande : elle installe 3 librairies d'un coup : **Express** (le serveur), **jsonwebtoken** (pour créer et vérifier les tokens JWT) et **bcryptjs** (pour chiffrer les mots de passe). On fixe les versions, celles du cours.
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages` (le nombre exact peut être différent chez toi, c'est normal). Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Crée les dossiers `data` et `routes` :**
+
+```bash
+mkdir data routes
+```
+
+- Ce que fait la commande : elle crée les deux dossiers d'un coup.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`.
+
+**Étape 7 — Crée les 3 fichiers :**
+
+Dans VS Code, crée `server.js` (à la racine), `data/comptes.js` (dans `data`) et `routes/auth.js` (dans `routes`). Ou, dans le terminal :
+
+```bash
+touch server.js data/comptes.js routes/auth.js
+```
+
+Ensuite, copie le code de la section ci-dessous dans chaque fichier.
+
+**Étape 8 — Lance le service pour vérifier :**
+
+```bash
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4002`. Arrête-le avec `Ctrl+C`.
 
 `bcryptjs` chiffre les mots de passe. On l'utilise à la place de `bcrypt`, qui demande une compilation sous Windows.
 

@@ -90,21 +90,150 @@ emprunts-service (4001) ── PUT /livres/:id ──> livres-service (4000)
 
 ## Commandes
 
-À faire chez soi, avec connexion (pas d'internet en salle) :
+À faire chez soi, avec connexion (pas d'internet en salle). On crée deux services, l'un après l'autre. Chaque service a son propre dossier, son propre `package.json`, ses propres fichiers.
+
+### A. adhérents-service (port 4003)
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
+```bash
+cd ..
+```
+
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `livres-service`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier du service :**
 
 ```bash
 mkdir adherents-service
-cd adherents-service
-npm init -y
-npm install express
 ```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `adherents-service`, à côté des autres.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `adherents-service` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd adherents-service
+```
+
+- Ce que fait la commande : elle entre dans le dossier `adherents-service`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `adherents-service`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : elle crée `package.json` (la carte d'identité du service).
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que fait la commande : elle télécharge Express (version 4.21.2, celle du cours) et l'installe dans `node_modules/`.
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages`. Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Crée les dossiers `data` et `routes` :**
+
+```bash
+mkdir data routes
+```
+
+- Ce que fait la commande : elle crée les deux dossiers d'un coup.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`.
+
+**Étape 7 — Crée les 3 fichiers :**
+
+Dans VS Code, crée `server.js` (à la racine), `data/adherents.js` (dans `data`) et `routes/adherents.js` (dans `routes`). Ou, dans le terminal :
+
+```bash
+touch server.js data/adherents.js routes/adherents.js
+```
+
+Ensuite, copie le code de la section « adhérents-service » ci-dessous dans chaque fichier.
+
+**Étape 8 — Lance le service pour vérifier :**
+
+```bash
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4003`. Arrête-le avec `Ctrl+C` avant de passer au service suivant.
+
+### B. emprunts-service (port 4001)
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
+```bash
+cd ..
+```
+
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `adherents-service`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier du service :**
 
 ```bash
 mkdir emprunts-service
-cd emprunts-service
-npm init -y
-npm install express
 ```
+
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `emprunts-service` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd emprunts-service
+```
+
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `emprunts-service`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages`. Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Crée les dossiers `data` et `routes` :**
+
+```bash
+mkdir data routes
+```
+
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`.
+
+**Étape 7 — Crée les 3 fichiers :**
+
+Dans VS Code, crée `server.js` (à la racine), `data/emprunts.js` (dans `data`) et `routes/emprunts.js` (dans `routes`). Ou, dans le terminal :
+
+```bash
+touch server.js data/emprunts.js routes/emprunts.js
+```
+
+Ensuite, copie le code de la section « emprunts-service » ci-dessous dans chaque fichier.
+
+**Étape 8 — Lance le service pour vérifier :**
+
+```bash
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4001`. Arrête-le avec `Ctrl+C`.
 
 ## Code
 
@@ -462,15 +591,38 @@ router.put('/:id/retour', async (req, res) => {
 
 ## Comment lancer
 
-Un terminal par service, dans cet ordre (livres et adhérents d'abord, car emprunts les appelle) :
+Un terminal par service, dans cet ordre (livres et adhérents d'abord, car emprunts les appelle). Chaque terminal s'ouvre dans le dossier `bibliotheque`. Si ton terminal s'ouvre ailleurs, va d'abord dans `bibliotheque` avec `cd bibliotheque`.
+
+**Terminal 1 — livres-service (port 4000) :**
 
 ```bash
-cd livres-service && node server.js       # port 4000
-cd adherents-service && node server.js    # port 4003
-cd emprunts-service && node server.js     # port 4001
+cd livres-service
+node server.js
 ```
 
-Attendu dans chaque terminal : `Serveur démarré : http://localhost:400X`.
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4000`. Le terminal est bloqué.
+
+**Terminal 2 — adhérents-service (port 4003) :**
+
+Ouvre un deuxième terminal (Terminal > Nouveau terminal), puis :
+
+```bash
+cd adherents-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4003`. Le terminal est bloqué.
+
+**Terminal 3 — emprunts-service (port 4001) :**
+
+Ouvre un troisième terminal, puis :
+
+```bash
+cd emprunts-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4001`. Le terminal est bloqué.
 
 ## Vérification
 

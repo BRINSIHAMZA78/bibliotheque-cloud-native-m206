@@ -78,14 +78,79 @@ paiement-service (4004) ── GET /emprunts/:id ──> emprunts-service (4001)
 
 ## Commandes
 
-À faire chez soi, avec connexion (pas d'internet en salle) :
+À faire chez soi, avec connexion (pas d'internet en salle).
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
+```bash
+cd ..
+```
+
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `auth-service`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier du service :**
 
 ```bash
 mkdir paiement-service
-cd paiement-service
-npm init -y
-npm install express
 ```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `paiement-service`, à côté des autres.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `paiement-service` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd paiement-service
+```
+
+- Ce que fait la commande : elle entre dans le dossier `paiement-service`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `paiement-service`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : elle crée `package.json` (la carte d'identité du service).
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que fait la commande : elle télécharge Express (version 4.21.2, celle du cours) et l'installe dans `node_modules/`.
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages`. Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Crée les dossiers `data` et `routes` :**
+
+```bash
+mkdir data routes
+```
+
+- Ce que fait la commande : elle crée les deux dossiers d'un coup.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `data` et `routes`.
+
+**Étape 7 — Crée les 3 fichiers :**
+
+Dans VS Code, crée `server.js` (à la racine), `data/paiement.js` (dans `data`) et `routes/paiement.js` (dans `routes`). Ou, dans le terminal :
+
+```bash
+touch server.js data/paiement.js routes/paiement.js
+```
+
+Ensuite, copie le code de la section ci-dessous dans chaque fichier.
+
+**Étape 8 — Lance le service pour vérifier :**
+
+```bash
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4004`. Arrête-le avec `Ctrl+C`.
 
 ## Code
 
@@ -242,12 +307,27 @@ router.post('/paiements', (req, res) => {
 
 ## Comment lancer
 
-Un terminal par service. Emprunts-service doit tourner, car paiement-service l'appelle :
+Un terminal par service. Emprunts-service doit tourner, car paiement-service l'appelle. Chaque terminal s'ouvre dans le dossier `bibliotheque`.
+
+**Terminal 1 — emprunts-service (port 4001) :**
 
 ```bash
-cd emprunts-service && node server.js     # port 4001
-cd paiement-service && node server.js     # port 4004
+cd emprunts-service
+node server.js
 ```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4001`. Le terminal est bloqué.
+
+**Terminal 2 — paiement-service (port 4004) :**
+
+Ouvre un deuxième terminal (Terminal > Nouveau terminal), puis :
+
+```bash
+cd paiement-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4004`. Le terminal est bloqué.
 
 (Les livres et les adhérents doivent aussi tourner si on veut créer de nouveaux emprunts, mais pas pour calculer une amende sur un emprunt qui existe déjà.)
 

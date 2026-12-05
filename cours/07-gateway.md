@@ -84,14 +84,64 @@ flowchart TD
 
 ## Commandes
 
-À faire chez soi, avec connexion (pas d'internet en salle) :
+À faire chez soi, avec connexion (pas d'internet en salle).
+
+**Étape 1 — Retourne dans le dossier du projet :**
+
+```bash
+cd ..
+```
+
+- Ce que fait la commande : `cd ..` remonte d'un dossier. Tu étais dans `notification-service`, tu reviens dans `bibliotheque`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `bibliotheque`.
+
+**Étape 2 — Crée le dossier de la gateway :**
 
 ```bash
 mkdir gateway
-cd gateway
-npm init -y
-npm install express
 ```
+
+- Ce que fait la commande : elle crée un dossier qui s'appelle `gateway`, à côté des autres.
+- Ce que tu dois voir : rien. Vérifie avec `ls` : tu dois voir `gateway` dans la liste.
+
+**Étape 3 — Entre dans ce dossier :**
+
+```bash
+cd gateway
+```
+
+- Ce que fait la commande : elle entre dans le dossier `gateway`.
+- Ce que tu dois voir : rien. Vérifie avec `pwd` : le chemin doit se terminer par `gateway`.
+
+**Étape 4 — Crée le fichier package.json :**
+
+```bash
+npm init -y
+```
+
+- Ce que fait la commande : elle crée `package.json` (la carte d'identité de la gateway).
+- Ce que tu dois voir : une ligne `Wrote to .../package.json:` puis le contenu du fichier.
+
+**Étape 5 — Installe Express :**
+
+```bash
+npm install express@4.21.2
+```
+
+- Ce que fait la commande : elle télécharge Express (version 4.21.2, celle du cours) et l'installe dans `node_modules/`.
+- Ce que tu dois voir : une ligne qui commence par `added` et se termine par `packages`. Vérifie avec `ls` : `node_modules` et `package-lock.json` doivent apparaître.
+
+**Étape 6 — Crée le fichier `server.js` :**
+
+Dans VS Code, crée un fichier `server.js` dans `gateway` (ou `touch server.js` dans le terminal), puis copie le code de la section ci-dessous. La gateway n'a ni dossier `data/` ni dossier `routes/` : elle ne possède aucune donnée et aucune route métier. Tout est dans `server.js`.
+
+**Étape 7 — Lance la gateway pour vérifier :**
+
+```bash
+node server.js
+```
+
+- Ce que tu dois voir : `Gateway démarrée : http://localhost:3000`. Arrête-la avec `Ctrl+C`.
 
 ## Code
 
@@ -263,17 +313,70 @@ Le code complet est aussi dans le dossier [`code/gateway/`](../code/gateway/).
 
 ## Comment lancer
 
-Un terminal par service, puis la gateway **en dernier** (elle appelle les services) :
+Un terminal par service, puis la gateway **en dernier** (elle appelle les services). Chaque terminal s'ouvre dans le dossier `bibliotheque`.
+
+**Terminal 1 — livres-service (port 4000) :**
 
 ```bash
-cd livres-service && node server.js          # port 4000
-cd emprunts-service && node server.js        # port 4001
-cd auth-service && node server.js            # port 4002
-cd adherents-service && node server.js       # port 4003
-cd paiement-service && node server.js        # port 4004
-cd notification-service && node server.js    # port 4005
-cd gateway && node server.js                 # port 3000
+cd livres-service
+node server.js
 ```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4000`.
+
+**Terminal 2 — emprunts-service (port 4001) :**
+
+```bash
+cd emprunts-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4001`.
+
+**Terminal 3 — auth-service (port 4002) :**
+
+```bash
+cd auth-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4002`.
+
+**Terminal 4 — adhérents-service (port 4003) :**
+
+```bash
+cd adherents-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4003`.
+
+**Terminal 5 — paiement-service (port 4004) :**
+
+```bash
+cd paiement-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4004`.
+
+**Terminal 6 — notification-service (port 4005) :**
+
+```bash
+cd notification-service
+node server.js
+```
+
+- Ce que tu dois voir : `Serveur démarré : http://localhost:4005`.
+
+**Terminal 7 — gateway (port 3000), en dernier :**
+
+```bash
+cd gateway
+node server.js
+```
+
+- Ce que tu dois voir : `Gateway démarrée : http://localhost:3000`.
 
 Attention : le monolithe (étape 0) utilise aussi le port 3000. On ne peut pas faire tourner le monolithe et la gateway en même temps — la gateway **remplace** le monolithe comme point d'entrée.
 
