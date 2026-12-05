@@ -21,11 +21,8 @@ function aujourdhui() {
 router.get('/', (req, res) => {
   // req.query : les paramètres après le "?" dans l'URL (?abonnement=annuel).
   const resultat = db.adherents.filter((a) => {
-    // ?abonnement=annuel : on ne garde que les abonnements annuels.
-    if (req.query.abonnement !== undefined) {
-      if (a.abonnement !== req.query.abonnement) return false;
-    }
-    return true;
+    if (req.query.abonnement === undefined) return true;
+    return a.abonnement === req.query.abonnement;
   });
   res.json(resultat);
 });
