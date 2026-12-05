@@ -46,10 +46,7 @@ Dans notre projet : après `POST /auth/connexion`, `auth-service` crée le token
 
 Un token JWT, c'est **3 parties collées avec des points** : `partie1.partie2.partie3`.
 
-```mermaid
-flowchart LR
-    H["1 — HEADER<br/>l'algorithme<br/>et le type"] --- P["2 — PAYLOAD<br/>les données :<br/>qui tu es, ton rôle,<br/>jusqu'à quand"] --- S["3 — SIGNATURE<br/>la preuve :<br/>le sceau du serveur"]
-```
+![Anatomie d'un token JWT](images/token-jwt.svg)
 
 Voici un **vrai token**, généré avec notre `auth-service` (même secret, même code) le 05/12/2026 à 11:48, valable 1 heure (jusqu'à 12:48) :
 
@@ -164,16 +161,7 @@ console.log(header); // {"alg":"HS256","typ":"JWT"}
 
 ## 5. Le flux complet : de la connexion à la vérification
 
-```mermaid
-flowchart TD
-    A["1 - Connexion<br/>POST /auth/connexion<br/>email + motDePasse"] --> B["2 - auth-service<br/>vérifie le mot de passe<br/>avec bcrypt.compare"]
-    B --> C["3 - auth-service<br/>crée le token<br/>jwt.sign(payload, SECRET)"]
-    C --> D["4 - Le client garde le token<br/>et le renvoie à chaque appel :<br/>Authorization: Bearer <token>"]
-    D --> E["5 - La gateway<br/>demande la vérification<br/>GET /auth/verifier"]
-    E --> F["6 - auth-service<br/>jwt.verify(token, SECRET)<br/>signature OK + pas expiré ?"]
-    F -->|Oui| G["7 - La gateway fait suivre<br/>l'appel vers le service"]
-    F -->|Non| H["401 Token invalide<br/>ou expiré"]
-```
+![Flux complet : de la connexion à la vérification](images/flux-jwt.svg)
 
 Étape par étape, avec notre projet :
 

@@ -129,7 +129,8 @@ bibliotheque-cloud-native-m206/
 │   ├── 07-gateway.md            ← étape 6 : gateway
 │   ├── 08-mongodb.md            ← étape 7 : MongoDB (à venir)
 │   ├── 09-docker-cloud.md       ← étape 8 : Docker et cloud (à venir)
-│   └── 10-jwt-de-a-a-z.md        ← annexe : JWT de A à Z (histoire, entreprises, token)
+│   ├── 10-jwt-de-a-a-z.md        ← annexe : JWT de A à Z (histoire, entreprises, token)
+│   └── images/                   ← images des fiches (token JWT, flux JWT)
 └── code/
     ├── monolithe/               ← étape 0, port 3000
     │   ├── server.js
