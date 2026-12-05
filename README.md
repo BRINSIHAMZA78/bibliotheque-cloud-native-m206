@@ -191,7 +191,7 @@ bibliotheque-cloud-native-m206/
         └── package-lock.json
 ```
 
-Chaque service a la même structure : `server.js` (point d'entrée), `data/` (données en mémoire), `routes/` (les routes), `package.json` (avec `npm start`), `package-lock.json`. Le dossier `node_modules/` est installé dans chaque service, mais il n'est pas dans le dépôt (voir `.gitignore`).
+Chaque service a la même structure : `server.js` (point d'entrée), `data/` (données en mémoire), `routes/` (les routes), `package.json` (avec `npm start`), `package-lock.json`. Le dossier `node_modules/` est installé dans chaque service, mais il n'est pas dans le dépôt (voir `.gitignore`). Chaque dossier de service contient aussi un `README.md` : ce que fait le service, ses commandes et ses routes.
 
 ## Règles d'or
 
