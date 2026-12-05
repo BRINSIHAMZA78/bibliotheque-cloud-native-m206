@@ -68,6 +68,8 @@ Une application de gestion de bibliothèque :
 - **MongoDB installé, mais pas utilisé tout de suite.** Il servira à l'étape 7, après le découpage.
 
 > **Important — pas d'internet en salle.** Tout s'installe chez soi, à l'avance, avec connexion. On apporte en cours le dossier complet du projet **avec `node_modules`**, sur clé USB par exemple. Ne jamais supprimer `node_modules`.
+>
+> **Si tu clones le dépôt fini depuis GitHub :** le dossier `node_modules/` n'est pas dans le dépôt. Chez toi, avec internet, va dans chaque dossier de service et lance `npm install` (une fois par service). Pas besoin de `npm init -y` : le `package.json` est déjà là, `npm install` installe tout ce qu'il contient. Ensuite, apporte le dossier complet avec `node_modules` en cours, sur clé USB.
 
 ## Plan des étapes
 
