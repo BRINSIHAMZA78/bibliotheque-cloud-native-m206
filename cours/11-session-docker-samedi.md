@@ -228,3 +228,106 @@ Test final de bout en bout via la gateway (port 3000) : inscription, connexion, 
 4. Comment emprunts-service appelle-t-il livres-service dans compose ?
 5. Pourquoi copier `package.json` avant le reste du code ?
 6. Où met-on le secret JWT, et pourquoi jamais dans le code ?
+
+---
+
+## Les architectures qui expliquent Docker
+
+### 1. Machine virtuelle contre conteneur
+
+La machine virtuelle embarque un système complet. Le conteneur partage le noyau de la machine : il est léger et démarre en secondes.
+
+```mermaid
+flowchart TB
+    subgraph VM["Machine virtuelle — lourde, minutes"]
+        A1["Application"] --> G1["Système invité complet"]
+        A2["Application"] --> G2["Système invité complet"]
+        G1 --> H1["Hyperviseur"]
+        G2 --> H1
+        H1 --> OS1["Système de la machine"]
+        OS1 --> HW1["Matériel"]
+    end
+    subgraph CT["Conteneur Docker — léger, secondes"]
+        B1["Application + dépendances"] --> D["Docker"]
+        B2["Application + dépendances"] --> D
+        B3["Application + dépendances"] --> D
+        D --> OS2["Système de la machine — noyau partagé"]
+        OS2 --> HW2["Matériel"]
+    end
+```
+
+### 2. Le chemin : Dockerfile, image, conteneur
+
+```mermaid
+flowchart LR
+    DF["Dockerfile<br/>la recette"] -->|docker build| IMG["Image<br/>la boîte figée"]
+    IMG -->|docker run| C1["Conteneur 1<br/>en cours d'exécution"]
+    IMG -->|docker run| C2["Conteneur 2<br/>même image, autre exemplaire"]
+    IMG -->|docker push| REG["Docker Hub<br/>l'entrepôt d'images"]
+    REG -->|docker pull| IMG2["Image récupérée<br/>sur un autre PC"]
+```
+
+À retenir : une image, plusieurs conteneurs. On ne modifie jamais un conteneur en cours : on reconstruit l'image.
+
+### 3. Les couches d'une image
+
+Chaque ligne du Dockerfile crée une couche. Docker met les couches en cache : si `package.json` ne change pas, l'installation des dépendances n'est pas refaite.
+
+```mermaid
+flowchart TB
+    L4["Couche 4 — CMD node server.js<br/>la commande de démarrage"]
+    L3["Couche 3 — COPY . .<br/>le code du service"]
+    L2["Couche 2 — RUN npm install<br/>les dépendances — mise en cache"]
+    L1["Couche 1 — FROM node:22-alpine<br/>Node.js de base"]
+    L4 --> L3 --> L2 --> L1
+```
+
+C'est pour ça qu'on copie `package.json` avant le code : le code change souvent, les dépendances rarement.
+
+### 4. Avant / après : lancer la bibliothèque
+
+```mermaid
+flowchart TB
+    subgraph AVANT["Avant Docker — 7 terminaux, 7 commandes"]
+        T1["Terminal 1 : node livres"] 
+        T2["Terminal 2 : node emprunts"]
+        T3["Terminal 3 : node auth"]
+        T4["Terminal 4 à 7 : les autres services"]
+        T1 --- T2 --- T3 --- T4
+    end
+    subgraph APRES["Avec Docker — 1 commande"]
+        CMD["docker compose up"] --> ALL["Les 7 conteneurs démarrent ensemble"]
+    end
+```
+
+### 5. L'architecture de notre bibliothèque en conteneurs
+
+Le client ne parle qu'à la gateway. Dans le réseau créé par compose, chaque service est appelé par son nom : `http://livres-service:4000`, jamais `localhost`.
+
+```mermaid
+flowchart TD
+    Client["Client : navigateur, curl, Postman"] --> GW["gateway : 3000<br/>point d'entrée unique"]
+    subgraph RESEAU["Réseau Docker Compose — les services s'appellent par leur nom"]
+        GW --> L["livres-service : 4000"]
+        GW --> E["emprunts-service : 4001"]
+        GW --> A["auth-service : 4002"]
+        GW --> AD["adherents-service : 4003"]
+        GW --> P["paiement-service : 4004"]
+        GW --> N["notification-service : 4005"]
+        E -.->|http://livres-service:4000| L
+        E -.->|http://adherents-service:4003| AD
+        P -.->|http://emprunts-service:4001| E
+        N -.->|http://emprunts-service:4001| E
+        GW -.->|vérifie le token JWT| A
+    end
+```
+
+### 6. Le port : la porte du conteneur
+
+Sans `-p`, le service tourne dans sa boîte fermée. L'option `-p 4000:4000` ouvre une porte entre le PC et le conteneur.
+
+```mermaid
+flowchart LR
+    NAV["Navigateur sur le PC<br/>localhost:4000"] -->|"-p 4000:4000<br/>la porte"| CONT["Conteneur livres-service<br/>port 4000 à l'intérieur"]
+    CONT --> APP["Express répond :<br/>la liste des livres"]
+```
