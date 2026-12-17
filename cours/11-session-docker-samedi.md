@@ -5,6 +5,35 @@ Objectif de la journée : chaque stagiaire repart avec **toute l'application bib
 
 ---
 
+## Docker : pourquoi, quand, où ?
+
+### Pourquoi Docker ?
+
+Le problème : « Ça marche sur mon PC, mais pas chez toi. » Versions différentes, dépendances manquantes.
+Docker règle ça : on met le code, Node et les dépendances dans une boîte fermée, le conteneur. La boîte marche partout pareil.
+
+### Quand utiliser Docker ?
+
+- Quand l'application a plusieurs services, comme notre bibliothèque : 7 services à lancer.
+- Quand on veut le même environnement en développement, en test et en production.
+- Quand on déploie souvent et qu'on veut revenir en arrière facilement.
+
+### Quand ne pas l'utiliser ?
+
+- Pour un petit script simple, c'est trop lourd.
+- Quand on a besoin d'une interface graphique lourde.
+
+### Où tourne Docker ?
+
+- Sur ton PC, pour développer.
+- Sur un serveur, pour la production.
+- Dans le cloud : AWS, Azure, Google Cloud. Tous acceptent les conteneurs.
+
+### L'exemple de notre bibliothèque
+
+Avant, pour lancer la bibliothèque, il fallait ouvrir 7 terminaux et lancer 7 commandes. Avec Docker, une seule commande : `docker compose up`. Et sur n'importe quel PC, ça marche pareil.
+
+
 ## Avant samedi — checklist formateur
 
 - [ ] Docker Desktop installé sur les postes de la salle (ou demander aux stagiaires de l'installer chez eux avant, avec connexion)
