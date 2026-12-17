@@ -7,32 +7,47 @@ Objectif de la journée : chaque stagiaire repart avec **toute l'application bib
 
 ## Docker : pourquoi, quand, où ?
 
-### Pourquoi Docker ?
+### C'est quoi Docker ?
 
-Le problème : « Ça marche sur mon PC, mais pas chez toi. » Versions différentes, dépendances manquantes.
-Docker règle ça : on met le code, Node et les dépendances dans une boîte fermée, le conteneur. La boîte marche partout pareil.
+Docker met ton application dans une boîte.
+Dans la boîte, il y a tout : le code, Node, les librairies.
+La boîte marche partout pareil.
+Sur ton PC. Sur le PC du voisin. Sur un serveur.
 
-### Quand utiliser Docker ?
+### Pourquoi ?
 
-- Quand l'application a plusieurs services, comme notre bibliothèque : 7 services à lancer.
-- Quand on veut le même environnement en développement, en test et en production.
-- Quand on déploie souvent et qu'on veut revenir en arrière facilement.
+Sans Docker, souvent ça casse.
+« Ça marche chez moi, mais pas chez toi. »
+La version de Node est différente. Une librairie manque.
+Avec Docker, plus de problème. Tout le monde a la même boîte.
 
-### Quand ne pas l'utiliser ?
+### Quand ?
 
-- Pour un petit script simple, c'est trop lourd.
-- Quand on a besoin d'une interface graphique lourde.
+- Quand l'application a plusieurs services. Notre bibliothèque en a 7.
+- Quand on veut la même chose partout : chez toi, en test, en production.
 
-### Où tourne Docker ?
+### Quand pas ?
 
-- Sur ton PC, pour développer.
-- Sur un serveur, pour la production.
-- Dans le cloud : AWS, Azure, Google Cloud. Tous acceptent les conteneurs.
+- Pour un petit script simple. Docker est trop lourd pour ça.
 
-### L'exemple de notre bibliothèque
+### Où ?
 
-Avant, pour lancer la bibliothèque, il fallait ouvrir 7 terminaux et lancer 7 commandes. Avec Docker, une seule commande : `docker compose up`. Et sur n'importe quel PC, ça marche pareil.
+- Sur ton PC, pour travailler.
+- Sur un serveur, pour les vrais utilisateurs.
+- Dans le cloud : AWS, Azure, Google.
 
+### Notre exemple
+
+Avant : 7 terminaux ouverts, 7 commandes à taper.
+Avec Docker : une seule commande.
+
+```bash
+docker compose up
+```
+
+Tout démarre. Partout pareil.
+
+---
 
 ## Avant samedi — checklist formateur
 
