@@ -3,7 +3,7 @@
 <style>body{font-family:system-ui;margin:0;background:#f4f7fb;color:#17304f}header{background:#17304f;color:#fff;padding:18px 24px;display:flex;justify-content:space-between}main{max-width:1000px;margin:auto;padding:20px}.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}input,button{padding:10px 14px;border-radius:9px;border:1px solid #cbd6e2;margin:4px}button{background:#0a66c2;color:#fff;border:0;cursor:pointer}button.sec{background:#e8eff7;color:#17304f}.livre{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0}.ok{color:#137333}.ko{color:#b3261e}#msg{font-weight:600}</style></head>
 <body><header><strong>📚 Bibliothèque M206</strong><span id="qui"></span></header><main>
 <p id="msg"></p>
-<section class="card" id="authBox"><h2>Connexion / Inscription</h2>
+<section class="card" id="authBox"><h2>🔐 Interface d authentification (JWT + bcrypt)</h2><p><b>Étape 1 :</b> remplis Nom + Email + Mot de passe, clique <b>S inscrire</b>. <b>Étape 2 :</b> clique <b>Se connecter</b> avec le même email et mot de passe. <b>Étape 3 :</b> ton nom apparaît en haut à droite = tu es connecté, le token JWT est gardé par le navigateur.</p>
 <input id="nom" placeholder="Nom (inscription)"><input id="email" placeholder="Email"><input id="mdp" type="password" placeholder="Mot de passe">
 <button onclick="inscription()">S'inscrire</button><button onclick="connexion()">Se connecter</button>
 <p>Le mot de passe est chiffré avec <b>bcrypt</b> côté auth-service. Après connexion, le navigateur garde le <b>token JWT</b> et l'envoie dans <code>Authorization: Bearer …</code></p></section>
