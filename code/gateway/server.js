@@ -12,6 +12,8 @@ const PORT = 3000;
 // express.json() lit le JSON envoyé par le client (POST / PUT).
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
+// IHM : fichiers statiques (HTML/CSS/JS) servis par la gateway sur /app
+app.use('/app', express.static(__dirname + '/public'));
 
 // ---------------------------------------------------------------------------
 // Middleware personnalisé : le journal.
