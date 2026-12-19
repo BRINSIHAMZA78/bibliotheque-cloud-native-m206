@@ -1,25 +1,196 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bibliothèque M206 — IHM</title>
-<style>body{font-family:system-ui;margin:0;background:#f4f7fb;color:#17304f}header{background:#17304f;color:#fff;padding:18px 24px;display:flex;justify-content:space-between}main{max-width:1000px;margin:auto;padding:20px}.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}input,button{padding:10px 14px;border-radius:9px;border:1px solid #cbd6e2;margin:4px}button{background:#0a66c2;color:#fff;border:0;cursor:pointer}button.sec{background:#e8eff7;color:#17304f}.livre{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0}.ok{color:#137333}.ko{color:#b3261e}#msg{font-weight:600}</style></head>
-<body><header><strong>📚 Bibliothèque M206</strong><span id="qui"></span></header><main>
-<p id="msg"></p>
-<section class="card" id="authBox"><h2>🔐 Interface d authentification (JWT + bcrypt)</h2><p><b>Étape 1 :</b> remplis Nom + Email + Mot de passe, clique <b>S inscrire</b>. <b>Étape 2 :</b> clique <b>Se connecter</b> avec le même email et mot de passe. <b>Étape 3 :</b> ton nom apparaît en haut à droite = tu es connecté, le token JWT est gardé par le navigateur.</p>
-<input id="nom" placeholder="Nom (inscription)"><input id="email" placeholder="Email"><input id="mdp" type="password" placeholder="Mot de passe">
-<button onclick="inscription()">S'inscrire</button><button onclick="connexion()">Se connecter</button>
-<p>Le mot de passe est chiffré avec <b>bcrypt</b> côté auth-service. Après connexion, le navigateur garde le <b>token JWT</b> et l'envoie dans <code>Authorization: Bearer …</code></p></section>
-<section class="card"><h2>Catalogue des livres</h2><button class="sec" onclick="chargerLivres()">Rafraîchir</button>
-<input id="titre" placeholder="Titre"><input id="auteur" placeholder="Auteur"><button onclick="ajouterLivre()">Ajouter (JWT requis)</button>
-<div id="livres"></div></section>
-</main><script>
-const $=id=>document.getElementById(id);
-const token=()=>localStorage.getItem('jwt');
-function msg(t,ok=true){$('msg').textContent=t;$('msg').className=ok?'ok':'ko'}
-async function api(url,opt={}){opt.headers={'Content-Type':'application/json',...(token()?{Authorization:'Bearer '+token()}:{})};const r=await fetch(url,opt);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.erreur||r.status);return d}
-async function inscription(){try{await api('/auth/inscription',{method:'POST',body:JSON.stringify({nom:$('nom').value,email:$('email').value,motDePasse:$('mdp').value})});msg('Compte créé, connecte-toi maintenant')}catch(e){msg(e.message,false)}}
-async function connexion(){try{const d=await api('/auth/connexion',{method:'POST',body:JSON.stringify({email:$('email').value,motDePasse:$('mdp').value})});localStorage.setItem('jwt',d.token);msg('Connecté, token JWT reçu');profil()}catch(e){msg(e.message,false)}}
-async function profil(){if(!token())return;try{const m=await api('/auth/moi');$('qui').innerHTML=m.nom+' ('+m.role+') <button class=sec onclick="localStorage.removeItem(\'jwt\');location.reload()">Déconnexion</button>'}catch(e){}}
-async function chargerLivres(){const livres=await api('/livres');$('livres').innerHTML=livres.map(l=>`<div class=livre><span><b>${l.titre}</b> — ${l.auteur}</span><span>${l.disponible?'✅ disponible':'❌ emprunté'} <button class=sec onclick="supprimer(${l.id})">Supprimer</button></span></div>`).join('')}
-async function ajouterLivre(){try{await api('/livres',{method:'POST',body:JSON.stringify({titre:$('titre').value,auteur:$('auteur').value})});msg('Livre ajouté');chargerLivres()}catch(e){msg('Refusé : '+e.message+' (connecte-toi d abord)',false)}}
-async function supprimer(id){try{await api('/livres/'+id,{method:'DELETE'});chargerLivres()}catch(e){msg('Refusé : '+e.message,false)}}
-chargerLivres();profil();
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bibliothèque M206 — IHM</title>
+    <style>
+      body {
+        font-family: system-ui;
+        margin: 0;
+        background: #f4f7fb;
+        color: #17304f;
+      }
+      header {
+        background: #17304f;
+        color: #fff;
+        padding: 18px 24px;
+        display: flex;
+        justify-content: space-between;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px;
+        margin: 16px 0;
+        box-shadow: 0 2px 10px #0001;
+      }
+      input,
+      button {
+        padding: 10px 14px;
+        border-radius: 9px;
+        border: 1px solid #cbd6e2;
+        margin: 4px;
+      }
+      button {
+        background: #0a66c2;
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+      }
+      button.sec {
+        background: #e8eff7;
+        color: #17304f;
+      }
+      .livre {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+      }
+      .ok {
+        color: #137333;
+      }
+      .ko {
+        color: #b3261e;
+      }
+      #msg {
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header><strong>📚 Bibliothèque M206</strong><span id="qui"></span></header>
+    <main>
+      <p id="msg"></p>
+      <section class="card" id="authBox">
+        <h2>🔐 Interface d authentification (JWT + bcrypt)</h2>
+        <p>
+          <b>Étape 1 :</b> remplis Nom + Email + Mot de passe, clique
+          <b>S inscrire</b>. <b>Étape 2 :</b> clique <b>Se connecter</b> avec le
+          même email et mot de passe. <b>Étape 3 :</b> ton nom apparaît en haut
+          à droite = tu es connecté, le token JWT est gardé par le navigateur.
+        </p>
+        <input id="nom" placeholder="Nom (inscription)" /><input
+          id="email"
+          placeholder="Email"
+        /><input id="mdp" type="password" placeholder="Mot de passe" />
+        <button onclick="inscription()">S'inscrire</button
+        ><button onclick="connexion()">Se connecter</button>
+        <p>
+          Le mot de passe est chiffré avec <b>bcrypt</b> côté auth-service.
+          Après connexion, le navigateur garde le <b>token JWT</b> et l'envoie
+          dans <code>Authorization: Bearer …</code>
+        </p>
+      </section>
+      <section class="card">
+        <h2>Catalogue des livres</h2>
+        <button class="sec" onclick="chargerLivres()">Rafraîchir</button>
+        <input id="titre" placeholder="Titre" /><input
+          id="auteur"
+          placeholder="Auteur"
+        /><button onclick="ajouterLivre()">Ajouter (JWT requis)</button>
+        <div id="livres"></div>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const token = () => localStorage.getItem("jwt");
+      function msg(t, ok = true) {
+        $("msg").textContent = t;
+        $("msg").className = ok ? "ok" : "ko";
+      }
+      async function api(url, opt = {}) {
+        opt.headers = {
+          "Content-Type": "application/json",
+          ...(token() ? { Authorization: "Bearer " + token() } : {}),
+        };
+        const r = await fetch(url, opt);
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.erreur || r.status);
+        return d;
+      }
+      async function inscription() {
+        try {
+          await api("/auth/inscription", {
+            method: "POST",
+            body: JSON.stringify({
+              nom: $("nom").value,
+              email: $("email").value,
+              motDePasse: $("mdp").value,
+            }),
+          });
+          msg("Compte créé, connecte-toi maintenant");
+        } catch (e) {
+          msg(e.message, false);
+        }
+      }
+      async function connexion() {
+        try {
+          const d = await api("/auth/connexion", {
+            method: "POST",
+            body: JSON.stringify({
+              email: $("email").value,
+              motDePasse: $("mdp").value,
+            }),
+          });
+          localStorage.setItem("jwt", d.token);
+          msg("Connecté, token JWT reçu");
+          profil();
+        } catch (e) {
+          msg(e.message, false);
+        }
+      }
+      async function profil() {
+        if (!token()) return;
+        try {
+          const m = await api("/auth/moi");
+          $("qui").innerHTML =
+            m.nom +
+            " (" +
+            m.role +
+            ") <button class=sec onclick=\"localStorage.removeItem('jwt');location.reload()\">Déconnexion</button>";
+        } catch (e) {}
+      }
+      async function chargerLivres() {
+        const livres = await api("/livres");
+        $("livres").innerHTML = livres
+          .map(
+            (l) =>
+              `<div class=livre><span><b>${l.titre}</b> — ${l.auteur}</span><span>${l.disponible ? "✅ disponible" : "❌ emprunté"} <button class=sec onclick="supprimer(${l.id})">Supprimer</button></span></div>`,
+          )
+          .join("");
+      }
+      async function ajouterLivre() {
+        try {
+          await api("/livres", {
+            method: "POST",
+            body: JSON.stringify({
+              titre: $("titre").value,
+              auteur: $("auteur").value,
+            }),
+          });
+          msg("Livre ajouté");
+          chargerLivres();
+        } catch (e) {
+          msg("Refusé : " + e.message + " (connecte-toi d abord)", false);
+        }
+      }
+      async function supprimer(id) {
+        try {
+          await api("/livres/" + id, { method: "DELETE" });
+          chargerLivres();
+        } catch (e) {
+          msg("Refusé : " + e.message, false);
+        }
+      }
+      chargerLivres();
+      profil();
+    </script>
+  </body>
+</html>
